@@ -1,10 +1,10 @@
-# Adding or Changing Behaviour of Closed Classes
+# Adding or Changing behavior of Closed Classes
 
 We have discussed that ideally classes are open for extension but closed for modification - the open/closed principle (OCP).
 
 An ideal design would allow you to extend (introduce a change - another variation) by writing only new code, rather than modifying existing code. Classes and methods are "open for extension" (open meaning available to be extended) by having a mechanism for adding a variation and "closed for modification" (closed meaning completed and forbidden to be changed) which means that extension does not require the original source code to change. 
 
-There are other ways to change or add to the behaviour of an existing class. 
+There are other ways to change or add to the behavior of an existing class. 
 
 ## Utility Classes and Helper Methods
 
@@ -54,9 +54,9 @@ It is possible to write concrete methods as part of a Java interface with an imp
 
 A default method is a method declared in an interface with the `default` modifier and provides a default implementation for any class that implements the interface. Default methods can only use their parameters or other methods declared within the interface though.     
 
-Default methods on interfaces therefore allow you to add a method to the interface without having to change (re-open) all implementing classes, providing the default behaviour can be implemented entirely using other members of the interface. Default methods can be overridden by concrete classes if the concrete class needs a different implementation to the default.
+Default methods on interfaces therefore allow you to add a method to the interface without having to change (re-open) all implementing classes, providing the default behavior can be implemented entirely using other members of the interface. Default methods can be overridden by concrete classes if the concrete class needs a different implementation to the default.
 
-## Adding to or Changing Behaviours using Decorators
+## Adding to or Changing behaviors using Decorators
 
 In a previous example we had a Product class that represented a product we might sell in a store or on Amazon. These products have the characteristic that they are have a fixed specification which never changes - customers would not want to order a product from a website based on its description and a photo and get something different. 
 
@@ -88,7 +88,7 @@ We can see from this analysis only the base is mandatory (in theory a customer c
 - We need a getDescription() method to return a description of the built Pizza for printing on the customer's bill and on the order sent to the kitchen.
 - We need a getPrice() method to determines the price of the Pizza based on the options the customer has selected.
 
-We start with an interface that describes the behaviour we require and a helper method to display the result
+We start with an interface that describes the behavior we require and a helper method to display the result
 
 > ⚠ Following the guidance for class design, examples should really use Value Objects for descriptions and prices, but have used primitives for now to simplify the example  
 
@@ -347,7 +347,7 @@ We could write a form of decorator that **handled** the operation itself, and do
 1. The outermost component looks up in the first database, if it succeeds, it returns the result and does not pass the call on to its inner component.
 2. If outermost component looks up in the first database and the lookup fails, the outermost component passes the call onto to its inner component to try.
 3. The next component looks up in the second database and again, the lookup either succeeds or fails, so the component either returns the result or passes onto its inner component.
-4. Any unhandled calls go down the chain until it reaches the final component. The final component is the last chance, so if the call chain reaches the final component then this is either an error or the final component implements some default behaviour.
+4. Any unhandled calls go down the chain until it reaches the final component. The final component is the last chance, so if the call chain reaches the final component then this is either an error or the final component implements some default behavior.
 
 For this example we start by defining the interface to look up a **Digital Object Identifier** (**DOI**). A DOI is a permanent identifier for digital artifacts such aas journal articles, research reports, data sets, and official publications. See [https://www.doi.org/the-identifier/what-is-a-doi/](https://www.doi.org/the-identifier/what-is-a-doi/). DOIs are another globally unique identity system like the GTIN identifier we used earlier, and again should be represented using a Value Object in real software.
 

@@ -28,7 +28,7 @@ In software engineering this is the coding part, where you are making the set of
 
 ## Loop
 
-Now the cycle repeats (this is the loop in OODA Loop) - Observe if your changes have made improvements you hoped for and look again at all the things you looked at in your initial observation in the light of the new software structure and behaviour. Repeat the Orientation, Decision and Action steps.
+Now the cycle repeats (this is the loop in OODA Loop) - Observe if your changes have made improvements you hoped for and look again at all the things you looked at in your initial observation in the light of the new software structure and behavior. Repeat the Orientation, Decision and Action steps.
 
 ## Summary
 

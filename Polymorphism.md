@@ -176,9 +176,9 @@ class DiscountedPrice {
 }
 ```
 
-The DiscountedPrice class contains the class invariant check, so any client of the DiscountedPrice is guaranteed that it satisfies its class invariants. Because the class is invariant, we can calculate the selling price once in the constructor and store the derived value. Here we are trading storage space vs computation time every time the value is calculated. 
+The DiscountedPrice class contains the class invariant check, so any client of the DiscountedPrice is guaranteed that it is valid. Because the class is immutable, we can calculate the selling price once in the constructor and store the derived value. Here we are trading storage space vs computation time every time the value is calculated. 
 
-> ⚠ Prefer optimising computation by calculating the value and storing it if there are a small number of instances that get used a lot. Optimise storage if there are a large number of instances that get used a little. 
+> ⚠ Prefer optimising computation by calculating the value and storing it if there are a small number of instances that get used a lot. Optimise storage if there are many instances that get used a little. 
 
 We have now used Value Objects to model both full and discounted prices. However, the clients of Product don't care if the product is full price or discounted. The client just wants to know how much the Product costs. 
 
@@ -346,14 +346,14 @@ class Product {
 ```
 Product maintains a private field of the type `SellingPrice`. When a Product is first created the instance variable is assigned an object of the `FullPrice` concrete type. When a discount is applied the instance variable is assigned an object of the `DiscountedPrice` concrete type. When a discount is removed the instance variable is reassigned an object of the `FullPrice` concrete type. All the logic required to apply and remove discounts is delegated to the concrete types. 
 
-This is an example of **Polymorphism**. The word polymorphism comes from the Greek words for "many forms". In the context of class design, replace the word `form` with `implementation` and you get many implementations of a set of common behaviour - the exact implementation of the `SellingPrice` type is dependent on the concrete type assigned to the `sellingPrice` variable at the time.
+This is an example of **Polymorphism**. The word polymorphism comes from the Greek word for "many forms". In the context of class design, replace the word `form` with `implementation` and you get many implementations of a set of common behavior - which implementation of the `SellingPrice` type is dependent on the concrete type assigned to the `sellingPrice` variable at the time.
 
 You are using Polymorphism if an instance variable (or parameter in a method definition) is of one type, but the supplied type (which in Java is either an 
-Interface or a Class) is different. The constraint is that the supplied type must **conform** (be compatible with) to the type of the field or parameter. In Java this means that the supplied concrete type must be a subtype of field or parameter type.
+interface or a class) is different. The constraint is that the supplied type must **conform** (be compatible with) to the type of the field or parameter. In Java this means that the supplied concrete type must be a subtype of field or parameter type.
 
 The thing that makes polymorphism so powerful is that the supplied concrete type can be changed at runtime based on some condition (a user input, a configuration change, logic in the program), including to a concrete type that didn't even exist when the client code was written.
 
-If the concrete type conforms, the client code neither knows nor cares what concrete type has been supplied. This makes handling variation in behaviour so much easier than writing procedural code that deals with variation using `if` or `switch` statements.
+If the concrete type conforms, the client code neither knows nor cares what concrete type has been supplied. This makes handling variation in behavior so much easier than writing procedural code that deals with variation using `if` or `switch` statements.
 
 Making the simplest possible example, consider an abstract type `MyInterface` that defines a single operation `doSomething()`. We can write a client that takes some user input (such as a press of the A or B keys) to vary the implementation.
 
@@ -445,19 +445,19 @@ Most of the material from this point forward is based on Polymorphism using Java
 
 Polymorphism allows for different implementations to be used by the client - we can **substitute** one implementation for another. However, just because different implementations have the same operation names and signatures does not guarantee a good design. The different implementations must be **substitutable**, in other words the different implementations must perform the same task and not behave in a way that is unexpected by the client.
 
-This is a subtle concept, but for example imagine that one of the implementations throws a different exception to the others - this would be a 'surprise' to the client - one implementation is behaving differently to another in a way that might break the client. It is up to author of any new implementations to ensure that the behaviour of new implementation doesn't break the client or change the task being performed by the substitute.
+This is a subtle concept, but for example imagine that one of the implementations throws a different exception to the others - this would be a 'surprise' to the client - one implementation is behaving differently to another in a way that might break the client. It is up to author of any new implementations to ensure that the behavior of new implementation doesn't break the client or change the task being performed by the substitute.
 
 This is called the **Liskov substitution principle** after Barbara Liskov, the computer scientist that first identified the principal. 
 
-> A principle that if S is a subtype of T, then objects of type T may be replaced with objects of type S (i.e., an object of type T may be substituted with any object of a subtype S) without altering any of the desirable properties of the client
+> A principle that if S is a subtype of T, then objects of type T may be replaced with objects of type S (i.e., an object of type T may be substituted with any object of a subtype S) without altering any of the desirable properties of the client.
 
 Some examples of the design thinking that is needed to ensure that a new implementation is substitutable:
 
 - The new implementation must implement all the expected operations.
 
-- The new implementation must maintain the expected pre-conditions. This means that any implementations can only *weaken* a pre-condition. For example if the expected pre-condition that an argument was between 1 and 10, it would be a surprise to the client if a new implementation required the argument range to be between 2 and 5 (a stronger pre-condition). However, if the new implementation has a weaker pre-condition (accepts values between 1 and 100) that will be OK.
+- The new implementation must maintain the expected pre-conditions. This means that any implementations can only *weaken* a pre-condition. For example, if the expected pre-condition that an argument was between 1 and 10, it would be a surprise to the client if a new implementation required the argument range to be between 2 and 5 (a stronger pre-condition). However, if the new implementation has a weaker pre-condition (accepts values between 1 and 100) that will be OK.
 
-- The new implementation must maintain the expected post conditions. This means that any implementations can only *strengthen* a post-condition. For example if the expected post-condition was than an operation returned a value between 1 and 10, it would be a surprise to the client if a new implementation returned an argument between 1 and 100. However, if a new implementation has a stronger post-condition (only returns values between 2 and 5) then that would be OK.
+- The new implementation must maintain the expected post conditions. This means that any implementations can only *strengthen* a post-condition. For example, if the expected post-condition was than an operation returned a value between 1 and 10, it would be a surprise to the client if a new implementation returned an argument between 1 and 100. However, if a new implementation has a stronger post-condition (only returns values between 2 and 5) then that would be OK.
 
 - The new implementation must maintain the expected class invariants. It would be a surprise to the client if a new implementation somehow maintained a weaker or different class invariant. However, if a new implementation maintains stronger invariants that would be OK.
 
@@ -474,7 +474,7 @@ If you can't maintain these rules then the new implementation is not a substitut
 
 ## Guidance
 
-Unfortunately the term 'interface' in Java programming can mean multiple things. An interface is the definition (but not necessarily the implementation) of one or more operations. Implementing an interface does not necessarily mean that you write a class that implements a Java interface (using the `interface` keyword). A concrete class implementing or overriding a method of a superclass is also implementing an interface
+The term 'interface' in Java programming can mean multiple things. An interface is the definition (but not necessarily the implementation) of one or more operations. Implementing an interface does not necessarily mean that you write a class that implements a Java interface (using the `interface` keyword). A concrete class implementing or overriding a method of a superclass is also implementing an interface
 
 The two examples above demonstrated implementing an interface using a Java interface definition and class inheritance, so which method is best?
 

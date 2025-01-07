@@ -2,7 +2,7 @@
 
 A very brief recap of some of the elements of the Java language that are particularly relevant to software design.
 
-Everything in Java is written in the form of  **classes**. A class declaration defines a class. Classes require unique names (at least within a package).
+Everything in Java is written in the form of  **classes**. A class **declaration** specifies a class. Classes require unique names (at least within a package).
 
 Classes declare **fields** which are named variables.
 
@@ -62,7 +62,7 @@ A **constant variable** is a final variable of primitive type or type String tha
 static final double VALUE_OF_PI = 3.1415d; 
 ```
 
-The `static` keyword means that a single copy of the field exists within the entire program and therefore there can only be one value for the field in the entire program. Contrast this to a non-static field. Every new instance gets its own copy of the field,
+The `static` keyword means that a single copy of the field exists within the entire program and therefore there can only be one value for the field in the entire program. Contrast this to a non-static, per-instance field. Every new instance gets its own copy of the field,
 
 > ☠ Be very wary of `static` fields that are not `final`.
 
@@ -142,7 +142,7 @@ int age = studentA.getName(); //Compiler error
 
 Java **types** are either **primitive** or **reference** types. **Reference** types are **classes**, **interfaces** or Java  **arrays** 
 
-That way we can discuss design in terms of **types**, without having to specify if the actual type is a primitive or a class or an interface. 
+We can discuss design in terms of **types**, without having to specify if the actual type is a primitive or a class or an interface. 
 
 
 ## Java Primitives ##
@@ -218,7 +218,9 @@ A class declaration consists of
 
  There is a special style of method referred to as a **Property** which gets or sets a single value. In Java, a property is not part of language definition and doesn't exist as a keyword.  Instead, in Java there is a programming convention to write methods that get and set a single value with a naming convention `getPropertyName()` and `setPropertyName(newValue)`. These are referred to as **Getters and Setters**. The purposes of getters and setters is to replace direct access to a field and allow you to add logic (for validation, calculations or other purpose) when getting or setting a property's value.
 
-Usually Properties do get and set values in private fields, but they don't have to - being methods (executable code) they can perform calculations or transformations before or after accessing an actual field. In this case where the Property is not directly getting or setting a field value, they are called **derived** properties.
+Usually, properties just get and set values in private fields, but they don't have to - being methods (executable code) they can perform calculations or transformations before or after accessing an actual field. 
+
+A property that does not directly get a field value but instead returns the result of of expression or calculation on a field value is called a **derived** property.
 
 for example:
 
@@ -270,7 +272,7 @@ class MyClass
 }
 ```
 
-Using `final` in design tells the reader (and the compiler) something about your intentions and prevents someone maintaining your code accidentally changing a variable's value you did not intend to be changed.
+Using the `final` keyword in design tells the reader (and the compiler) something about your intentions and prevents someone maintaining your code accidentally changing a variable's value you did not intend to be changed.
 
 > ⚠ For simplicity, we will not apply the final qualifier to method parameters in examples just to reduce line length in the code examples
 
@@ -279,7 +281,7 @@ The fields and methods (including any getter and setter methods) declared in the
 
 > ⚠ Methods can also be called **member functions**.
 > 
-> ⚠ Technically a constructor is not a member because they are not inherited.  Constructors are responsible for initializing the state of an instance when it's created. You cannot call the constructor again on an already existing object. 
+> ⚠ Constructors not members because they are not inherited. Constructors are special in other ways. They are responsible for initializing the state of an instance when it's created. You cannot call a constructor directly (requires the new operator) and you cannot call a constructor again on an already existing object. 
 
 The type of the fields must be specified (you cannot use the `var` keyword) and the field names must be unique.
 
@@ -287,9 +289,9 @@ Both fields and methods can be declared `static` which means that they belong to
 
 > ☠ In the case of static fields this means that that field is shared amongst all instances of the class and is a form of **global state**, generally not a good thing unless you know what you are doing. It is hard to track and debug changes to global state, and unless coded correctly, updating global state is not thread-safe.
 > 
-> ⚠ Non-static fields can be called **member variables**. Static fields can be called **class variables**.
+> ⚠ Non-static (instance) fields can be called **member variables**. Static fields can be called **class variables**.
 
-Two or more method declarations can have the same method name, as long as the list of parameter types is unique. 
+Two or more method declarations can have the same method name, if the list of parameter types is unique. 
 
 ``` Java
 void methodA(int a, int b);
@@ -376,7 +378,7 @@ The **state** of an object is the current value of all the instance variables at
 
 There are times when we want to specialize or generalize classes.
 
-**Specialization** - we want to add new members to an existing class or override its existing behaviour in a **subclass**.
+**Specialization** - we want to add new members to an existing class or override its existing behavior in a **subclass**.
 
 **Generalization** - we want to extract common members from two or more classes into a common **superclass**.
 
@@ -435,13 +437,13 @@ Then B and C are subclasses of A, and A and B are superclasses of C.
 
 ### Abstract and Concrete Classes, Abstract Methods
 
-An **abstract** class is a class that is incomplete (abstract means it is lacking one or more fields, or implementation of one or more methods) and requires a subclass to extend the abstract class in order to implement the missing methods. 
+An **abstract** class is a class that is incomplete (abstract means it is lacking one or more fields, or implementation of one or more methods) and requires a subclass to extend the abstract class to implement the missing methods. 
 
 This is why you can declare abstract classes, but not actually instantiate one - because an abstract has an incomplete implementation. 
 
-A method declaration lacking an implementation is abstract. In Java, you can declare methods abstract in order to force subclasses to implement methods with a specific signature. Abstract methods just consist of their method specification (name, parameter types and return types). 
+A method declaration lacking an implementation is abstract. In Java, you can declare methods abstract to force subclasses to implement methods with a specific signature. Abstract methods just consist of their method specification (name, parameter types and return types). 
 
-Method declarations without implementations in interfaces are implicitly abstract (the abstract keyword is not necessary);
+Method declarations without implementations in interfaces are implicitly abstract (the abstract keyword is not necessary in this case).
 
 A class with a complete implementation is called a **concrete** class. You can only **instantiate** (create objects) concrete classes.
 
@@ -468,7 +470,7 @@ The fields and methods declared in the interface are the **members** of the inte
 
 An `interface` is an abstract type (abstract meaning that it is lacking implementation of one or more methods). 
 
-Interfaces are abstract because they do not have instance variables  (only constants allowed) and declare one or more abstract methods (methods without an implementation body - the method defines a method signature only). Note that the `abstract` keyword is unnecessary on the interface declaration because interfaces are *implicitly* abstract. Any methods without an implementation are also implicitly abstract and also do not require the `abstract` keyword. These methods are also implicitly public (we will discuss the accessibility of classes amd methods later). 
+Interfaces are abstract because they do not have instance variables  (only constants allowed) and declare one or more abstract methods (methods without an implementation body - the method defines a method signature only). Note that the `abstract` keyword is unnecessary on the interface declaration because interfaces are *implicitly* abstract. Any methods without an implementation are also implicitly abstract and do not require the `abstract` keyword. These methods are also implicitly public (we will discuss the accessibility of classes, constructors and methods later). 
 
 ``` Java
 public interface MyInterface
@@ -491,7 +493,7 @@ class MyClass implements MyInterface
 
 } 
 ```
-In UML  `implements` is shown as a dotted arrow pointing from the implementation to the interface. This is called a **realization** relationship. In this diagram `MyClass` is implementing (realizing)`MyInterface`.
+In UML `implements` is shown as a dotted arrow pointing from the implementation to the interface. This is called a **realization** relationship. In this diagram `MyClass` is implementing (realizing) `MyInterface`.
 
 
 ```mermaid
@@ -533,7 +535,7 @@ class MyOtherClass implements MyInterface
     }
 } 
 ```
-In UML.
+Drawn in UML:
 
 ```mermaid
 classDiagram
@@ -554,7 +556,7 @@ classDiagram
     }
 ```
 
-A reference of type MyInterface can refer to (point to) any implementation, and we can choose the implementation at runtime.
+A reference of type MyInterface can refer to (point to) any object that implements the interface, and we can choose the implementation at runtime.
 
 ``` Java
 //Declare an variable a of type MyInterface
@@ -647,9 +649,9 @@ classDiagram
 
 ## Abstract and Concrete
 
-The terms **abstract** and **concrete** are widely used when discussing design - remember that **abstract** means something without some or all of its implementation. 
+The terms **abstract** and **concrete** are widely used when discussing design - remember that **abstract** means something without all of its implementation. 
 
-Java has the `abstract` keyword, but there is no equivalent keyword for concrete (a non-abstract class is by definition concrete). A Java `interface` is implicitly abstract.
+Java has the `abstract` keyword, but there is no equivalent keyword for concrete (a non-abstract class is, by definition, concrete). A Java `interface` is implicitly abstract.
 
 > The term **abstraction** is widely used when discussing software systems, and has a different meaning to the Java `abstract` keyword which can be confusing. An **abstraction** means that we are focussed just the essential things about something and ignoring some or all of the implementation details. The higher the level of abstraction, the less implementation detail is included in the discussion.
 
@@ -729,7 +731,7 @@ e.methodB(); //Hello from E.methodB
 
 ```
 
-The type of the variable determines the set of operations available to the client. The set of operations available to the client are the public operations defined by the type and all of its supertypes. 
+The type of the variable determines the set of operations available to the client. The set of operations available to the client are the public operations defined by the type and all its supertypes. 
 
 To put this in more theoretical terms, 
 
@@ -751,7 +753,3 @@ In Java all reference types are subtypes of `Object`. This is why you can assign
 
 ## Isn't this a bit theoretical ?
 Understanding how Java interfaces and abstract classes work is important because these are the language mechanics we need for writing flexible, extensible and maintainable code - one of the main goals of software design and software engineering.
-
-We will (mostly) be using interfaces in the rest of the module. 
-
-END

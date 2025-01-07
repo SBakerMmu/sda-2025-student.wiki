@@ -1,15 +1,13 @@
 # Handling Variation using a Strategy and the Open/Closed Principle
 
-In our Product example we obtained a selling price by using a pair of polymorphic classes (FullPrice or DiscountedPrice). It allowed the Product class to vary its behaviour (determining what is the selling price) depending on if we were working with either a FullPrice or DiscountedPrice.
+In our Product example we obtained a selling price by using a pair of polymorphic classes (FullPrice or DiscountedPrice). It allowed the Product class to vary its behavior(determining what is the selling price) depending on if we were working with either a FullPrice or DiscountedPrice.
 
-In the UK we have to apply a sales tax is called **Value Added Tax** or **VAT** to the selling price to calculate the actual price that the customer pays. 
-Most products have VAT applied at **Standard Rate** which at time of writing is 20%, although it has varied over time. 8%, 10%, 12.5%, 15%,17.5 and 20% have all been VAT rates in the past.
+In the UK we apply a sales tax called **Value Added Tax** or **VAT** to the selling price to calculate the actual price that the customer pays. 
+Most products have VAT applied at **Standard Rate** which at time of writing is 20%, although it does vary (VAT rates have been 8%, 10%, 12.5%, 15%,17.5 and 20% at various times).
 
-Some products (food for example) don't attract VAT at all and arguments about whether an item should be zero-rated can be [complex](https://www.gov.uk/hmrc-internal-manuals/vat-food/vfood6260). There are also some rules (which we are going to conveniently ignore for now) about rounding the calculated VAT amount.
+Some products (food for example) do not attract VAT at all and arguments about whether an item should be zero-rated can be [complex](https://www.gov.uk/hmrc-internal-manuals/vat-food/vfood6260). There are also rules (which we are going to conveniently ignore for now) about rounding the calculated VAT amount.
 
-
-
-We could manage this by passing in some indicator (a string or an enum) to indicate what tax rate should be applied, for example
+We could manage the  ate by passing in some indicator (a string or an enum) to indicate what tax rate should be applied, for example:
 
 ``` Java
  @Override
@@ -32,7 +30,7 @@ We could manage this by passing in some indicator (a string or an enum) to indic
     }
 ```
 
-There are issues with this as an approach. New tax rates or changes in value us to edit and expand the if/then statement (the same need to change or expand would be true if we had used enums and a switch statement instead of strings and an if statement). This means changing the class with the possibility of introducing an error and at the very least require a retesting of all the other options to ensure that they had not been changed accidentally.
+There are issues with this as an approach. New tax rates or changes in value require us to edit or expand the if/then statement (the same need to change or expand would be true if we had used enums and a switch statement instead of strings and an if statement). This means changing the class with the possibility of introducing an error and at the very least require a retesting of all the other options to ensure that they had not been changed accidentally.
 
 We could model this using inheritance, using subclasses of an abstract Product class.
 
@@ -61,7 +59,7 @@ class UKStandardRateProduct extends Product
 }
 ```
 
-This is still unsatisfactory - New tax rates or requires us to create a new Product type, which is wrong - it's not the Product that is varying it is the TaxRate. Also, if we changed the internals of the Product superclass (such as changing how we managed selling prices) it could require a change to every subclass.
+This is still unsatisfactory - New tax rates require us to create a new Product type, which is wrong - it's not the Product that is varying it is the TaxRate. Also, if we changed the internals of the Product superclass (such as changing how we managed selling prices) it could require a change to every subclass.
 
 The design flaw here is we are varying Product by TaxRate, but all the other parts of Product stay the same. We fix this by identifying the thing that varies (in this case the tax rate) and separating it out into its own polymorphic type.
 
@@ -159,7 +157,7 @@ class Product {
 }
 ```
 
-The TaxCalculation implementation takes a price and calculates the tax - how the implementation calculates the tax is completely variable. The right TaxCalculation for the job is passed into the constructor of the Product, and thereafter the Product will simply **delegate** the job of calculating the tax to the TaxCalculation.
+The TaxCalculation implementation takes a price and calculates the tax - how the implementation calculates the tax is completely variable. The right TaxCalculation implementation for the job is passed as an argument into the constructor of the Product, and thereafter the Product will simply **delegate** the job of calculating the tax to the TaxCalculation.
 
 For example, if we were selling a product with Zero rate of Tax, then the implementation of TaxCalculation would be simple
 ``` Java
@@ -192,11 +190,11 @@ class StandardRateTaxCalculation implements TaxCalculation {
 }
 ```
 
-What we have done here is identified the thing that could vary (in this case the tax calculation) and defined its behaviour as an abstract type (in this case we used a Java interface, but we could have used a Java abstract class as well).
+What we have done here is identified the thing that could vary (in this case the tax calculation) and defined its behavior as an abstract type.
 
 Furthermore, we have correctly named the classes based on the classification of tax, not the rate applied, because the rate applied can change over time.
 
-The Product instance is constructed at runtime with one of the many possible concrete implementations of a tax calculation that implement the TaxCalculation interface. The Product then calls the concrete implementation via the abstract interface. The decision as to which concrete implementation is provided to the product is taken elsewhere, probably in this case based on the country we are selling the product to at the time.
+The Product instance is created at runtime taking one of the many possible concrete implementations of a tax calculation that implement the TaxCalculation interface. The Product then calls the concrete implementation via the abstract interface. The decision as to which concrete implementation is provided to the product is taken elsewhere, probably in this case based on the country we are selling the product to at the time.
 
 ``` Java
 
@@ -208,13 +206,13 @@ System.out.format("%s%n", product.getPrice());
 //Outputs ProductPrice{price=100.0, tax=20.0, total=120.0}
 ```
 
-Each concrete implementation of TaxCalculation can be developed and tested independently (changing one implementation doesn't mean we have to change or retest the others). The Product implementation doesn't change when we add a new concrete implementation of TaxCalculation either. The testing burden of handling any changes to tax rates or selling into new countries is greatly reduced.
+Each concrete implementation of TaxCalculation can be developed and tested independently (changing one implementation doesn't mean we have to change or retest the others). The Product implementation does not change when we add a new concrete implementation of TaxCalculation either. The testing burden of handling any changes to tax rates or selling into new countries is greatly reduced.
 
 The tax calculation is an example of an **algorithm**. Algorithm is the term given to any sequence of steps to solve a problem, make a decision or calculate a value. What we have done in this design is recognise that the algorithm is the thing that is varying - and extracted it out of the Product code and encapsulating each different tax calculation (algorithm) into its own class with a common interface (encapsulation).
 
 This is example of a **Design Pattern**. Recall that we introduced the idea of Design Patterns as being established solutions to common problems. The influential book on patterns that addressed common software design problems is *Design Patterns: Elements of Reusable Object-Oriented Software* by the "Gang of Four" (Gamma *et al*. 1994), which is frequently abbreviated as the 'GoF Book' and the patterns within as 'GoF Patterns'.
 
-The GoF book named the solution shown above as the **Strategy** pattern - "Define a family of algorithms, encapsulate each one, and make them interchangeable. Strategy lets the algorithm vary independently of classes that use it." (Gamma *et al*. 1994 Ch5). Algorithm here just means code that solves a problem. The problem-solving code (the Strategy) is encapsulated behind an interface, and the client of the algorithm calls the interface .
+The GoF book named the solution shown above as the **Strategy** pattern - "Define a family of algorithms, encapsulate each one, and make them interchangeable. Strategy lets the algorithm vary independently of classes that use it." (Gamma *et al*. 1994 Ch5). Algorithm here just means code that solves a problem. The problem-solving code (the Strategy) is encapsulated behind an interface, and the client of the algorithm calls the interface.
 
 
 ### Structure
@@ -286,39 +284,39 @@ public class Example {
 }
 ```
 
-The Strategy pattern is one of the simplest but most common of the patterns described in the GoF book, it also demonstrates two other important principles in object-oriented design, favouring **Aggregation over Inheritance** and confirming to the **Open Closed Principle**.
+The Strategy pattern is one of the simplest but most common of the patterns described in the GoF book, it also demonstrates two other important principles in object-oriented design, favouring **Aggregation over Inheritance** and conforming to the **Open Closed Principle**.
 
 ## Aggregation over Class Inheritance.
 
-We could have handled the variation in tax calculations using class inheritance, creating multiple subclasses of Product. Handling this kind of variation mixes up the variation with things that stay the same (such as the pricing variables). The method of calculating tax could also apply elsewhere (calculating tax on services such as delivery or gift wrapping). 
+We could have managed the variation in tax calculations using class inheritance, creating multiple subclasses of Product. Handling this kind of variation mixes up the variation with things that stay the same (such as the pricing variables). The method of calculating tax could also apply elsewhere (calculating tax on services such as delivery or gift wrapping). 
 
 With **Aggregation**, one class (the **aggregate**) containing references to other types (the **aggregated components**). The **aggregate** acts as a container for its components. The aggregate provides the public interface to its clients, and delegates work to the aggregated components (another example of encapsulation or hiding implementation detail from the client).
 
-Aggregation is preferred over Inheritance because 
+Aggregation is preferred over Inheritance because:
 
-- the aggregated components (such as the TaxCalculation) can be developed and tested independently of (in this case) the Product class. The decouples the implementation of TaxCalculations completely from the implementation of Product. 
+- Aggregated components (such as the TaxCalculation) can be developed and tested independently of (in this case) the Product class. The decouples the implementation of TaxCalculations completely from the implementation of Product. 
 - In Java only single inheritance is permitted, so by aggregating multiple strategies we can deal with multiple, independent variations 
 
 Some  practical issues with using Class Inheritance
 
-- Easy to get inheritance wrong (strictly an “is-a” relationship).
-- Exposes protected implementation detail to subclasses, breaking encapsulation
-- Changes in the super class cascade to all subclasses, unintentionally breaking subclasses .
+- Easy to get inheritance wrong (inheritance is strictly an “is-a” relationship).
+- Exposes protected implementation detail to subclasses, breaking encapsulation.
+- Changes in the super class cascade to all subclasses, unintentionally breaking subclasses.
 - Much more difficult (in Java) to handle multiple variations - you get a combinatorial explosion of subclasses (imagine there are two things that vary, and each one has two different variations - that's four subclasses in Java). 
 
-As guidance, we suggest that using Inheritance is best kept for where classes have fields in common (and therefore common accessors and constructors) and common behaviour (DRY again), rather than being the first choice for handling variation on behaviour. Instead, look first to handle variation (such as different tax calculations) by **aggregating** a type that handles the variation (in this case a Tax Calculation type).
+As guidance, we suggest that class inheritance is best kept for where classes have fields in common (and therefore common accessors and constructors) and common behavior (DRY again), rather than being the first choice for handling variation on behavior. Instead, look first to manage variation (such as different tax calculations) by **aggregating** a type that handles the variation (in this case a Tax Calculation type).
 
 > ⚠ You will also find principle also described as **Composition over Inheritance**. Composition in UML (our reference for terminology) has a specific meaning as a stronger form of Aggregation. Under the UML definition, Composition means a form of aggregation where the aggregating object owns the composed objects and manages their lifetimes, which isn't always the case, so we have used the term Aggregation instead.
 
 
 ## The Open Closed Principle
 
-Using the Strategy pattern is a good way to support the **Open/Closed principle (OCP)**, which proposes that classes and methods should be "open for extension but closed for modification".  (Martin and Martin, 2007 p122). Under the open/closed principle an ideal design would allow you to extend (introduce another variation) by writing only new code, rather than modifying existing code. 
+Using the Strategy pattern supports the **Open/Closed principle (OCP)**, which proposes that classes and methods should be "open for extension but closed for modification"  (Martin and Martin, 2007 p122). Under the open/closed principle an ideal design would allow you to extend (introduce another variation) by writing only new code, rather than modifying existing code. 
 
 Ideally, classes and methods are "open for extension" (open meaning available to be extended) by having a mechanism for adding a variation and "closed for modification" (closed meaning the implementation is finished and forbidden to be changed) which means that extension does not require the original source code to change. 
 
 
-If handling variations (such as different ways of calculating tax) depends on if/then or switch statements, then it is impossible to extend the cases being handled without changing the source - with all the possibilities of breaking something in the process. Using the strategy pattern we can extend the Product class with new ways of calculating tax by added a new implementations of the TaxCalculation interface and passing an instance of the new calculation into an instance of the existing and unmodified Product class. Our Product class obeys the OCP - it is closed for modification and open for extension.
+If managing variation (such as different ways of calculating tax) depends on if/then or switch statements, then it is impossible to extend the cases being handled without changing the source - with all the possibilities of breaking something in the process. Using the strategy pattern we can extend the Product class with new ways of calculating tax by added a new implementations of the TaxCalculation interface and passing an instance of the new calculation into an instance of the existing and unmodified Product class. Our Product class obeys the OCP - it is closed for modification and open for extension.
 
 Some practical patterns for writing classes that are open for extension.
 
@@ -329,5 +327,3 @@ Some practical patterns for writing classes that are open for extension.
 - Use the **Decorator** Pattern: Add additional responsibilities to a class by wrapping it in another class with the same logical interface. Extension is done by adding more Decorators. We will cover the Decorator pattern later.
 
 > ⚠ It is worth pointing out that not every class needs to be extensible in some way - most don't. Extensibility is only required when we know that there is or is going to be variation and that variation is likely to need new implementations in the future. Needlessly providing extensibility adds unnecessary complexity to the solution.
-
-END

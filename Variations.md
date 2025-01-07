@@ -1,12 +1,12 @@
 # More Ways of Handling Variation
 
-Handling variation using inheritance rather than using the Strategy pattern is sometimes necessary or desirable, but as general guidance use inheritance to handle differences in structure (for example additional fields) rather than variation in behaviour (which is best done using a Strategy). However sometimes we need to handle variations in structure *and* behaviour.
+In the previous chapter we gave general guidance to use inheritance to handle variation in structure (for example additional fields) rather than variation in behavior (which is best done using a Strategy). However sometimes we need to handle variations in structure *and* behavior.
 
-For example, we want to give our Product an identity. We introduced the concept of a GTIN13 Value Object that held a globally unique 13 digit Identity that would be understood by any organisation in the supply chain that subscribed to the GS1 system. However, if I want to sell via the Amazon website, Amazon uses its own unique 10 alphanumeric character product identifier called an Amazon Standard Identification Number (ASINs).
+For example, we want to give our Product an identity. We introduced the concept of a GTIN13 Value Object that held a globally unique 13-digit Identity that would be understood by any organisation in the supply chain that subscribed to the GS1 system. However, if I want to sell via the Amazon website, Amazon uses its own unique 10 alphanumeric character product identifier called an Amazon Standard Identification Number (ASINs).
 
-> ⚠ Apparently ASINs exist because Amazon originally had only a 10 character `Id` field in the database which was good enough for books (Amazon was originally just a bookseller) and when they expanded into other product types they didn't want to change the database structure. See [https://inventlikeanowner.com/blog/the-story-behind-asins-amazon-standard-identification-numbers/](https://inventlikeanowner.com/blog/the-story-behind-asins-amazon-standard-identification-numbers/).
+> ⚠ Apparently ASINs exist because Amazon originally had only a 10-character `Id` field in the database which was good enough for books (Amazon was originally just a bookseller) and when they expanded into other product types they didn't want to change the database structure. See [https://inventlikeanowner.com/blog/the-story-behind-asins-amazon-standard-identification-numbers/](https://inventlikeanowner.com/blog/the-story-behind-asins-amazon-standard-identification-numbers/).
 
-An ASIN is a base 36 number (0-9 and a-z case-insensitive), and this ASIN class is another example of an invariant Value Object pattern. Unlike GTINs there is no check digit.
+An ASIN is a base 36 number (0-9 and a-z case-insensitive), and this ASIN class is another example of the immutable Value Object pattern. Unlike GTINs there is no check digit.
 
 ``` Java
 
@@ -103,7 +103,7 @@ public class AmazonProduct extends Product {
 
 > ⚠ By adding the concept of Ids to Product we have turned it into an **Entity**. Entity is a design or modelling concept - not a Java language feature.
 >
-> Entities are defined by their identity, not the values in their fields. This means that even if the attributes of an entity change over time, it remains the same entity as long as its identity remains the same, and you would expect an equals() test to return true between two instances of a Product if their Ids matched, even if they had different prices. Once created an Identity generally cannot be changed because the value of the identity gets written into many places (not least primary and foreign key values in databases).
+> Entities are defined by their identity, not the values in their fields. This means that even if the attributes of an entity change over time, it remains the same entity as long as its identity remains the same, and you would expect an equals() test to return true between two instances of a Product if their Ids matched, even if they had different prices. The value of the id generally cannot be changed once created because the id gets written into many places (not least primary and foreign key values in databases).
 >
 > Another good example of an Entity is a Student - when you arrive at the university you are given a Student id. This id remains the same through your time at the university, regardless of any name or course changes. Two students with the same or similar names are distinguishable by their ids (one of the reasons we ask you to include your student id on all pieces of submitted work).
 
@@ -118,13 +118,13 @@ One solution could be to make a class to handle each pair of variations, for exa
 - AmazonProductPriceTicketPrinter
 - AmazonProductBagLabelPrinter
 
-The problem with this is if I introduce another identity type or another printing requirement, I have to create a lot of new classes every time. In fact if there are *n* different product identities and *m* printing requirements, then I will have to produce *n\*m* classes.
+The problem with this is if I introduce another identity type or another printing requirement, I must create a lot of new classes every time. In fact if there are *n* different product identities and *m* printing requirements, then I will have to produce *n\*m* classes.
 
-The solution is to use the Strategy pattern that handles the *behavioural* variation in printing, combined with the use class inheritance to cope with the *structural* variation in the Product classes.
+The solution is to use the Strategy pattern that handles the *behavioral* variation in printing, combined with the use class inheritance to cope with the *structural* variation in the Product classes.
 
-Generally Strategies have a single method, but they can have multiple methods. In this example we have multiple methods on the strategy interface, one for handling each kind of product (RetailProduct or AmazonProduct).
+>  ⚠ Generally Strategies have a single method, but they can have multiple methods. In this example we have multiple methods on the strategy interface, one for handling each kind of product (RetailProduct or AmazonProduct).
 
-The interface looks like
+The interface:
 
 ``` Java
 public interface ProductPrinter {
@@ -136,7 +136,7 @@ public interface ProductPrinter {
 
 ```
 
-Make  concrete implementations of ProductPrinter interface for PriceTicket and BagLabel
+Make concrete implementations of ProductPrinter interface for PriceTicket and BagLabel
 
 
 ``` Java
@@ -171,7 +171,7 @@ Now we can extend the `Product` base class with a new `abstract` print() method 
 ``` Java
 public abstract class Product {
 
-   //implemenation as before
+   //implementation as before
 
     public abstract void print(ProductPrinter printer);
 }
@@ -224,7 +224,7 @@ product.print(printer);
 //Prints Price Ticket for Retail GTIN:7053531355692 Price:120.00
 ```
 
-This design pattern is called the **Bridge** pattern, and is used when we two interdependent variations - in our case different concrete products and different printing requirements with an interaction between them.
+This design pattern is called the **Bridge** pattern and is used when we two interdependent variations - in our case different concrete products and different printing requirements with an interaction between them.
 
 In our example Product and its subclasses control the structure of a Product and what happens within the abstract `Print(ProductPrinter printer)` method. The various implementation of the `ProductPrinter` interface provide the various print implementations, in our example managing the differences between printing Bag and Price labels.
 
@@ -235,7 +235,7 @@ Whilst not a common pattern, its strength is that it avoids having to produce *n
 - If a new concrete ProductPrinter is introduced the new class has to implement `print` methods corresponding to each concrete Product class.
 - We are just adding 1 class for each new variation, not *n* or *m* new classes
 
-The original description of the pattern (rather cryptically) was "Decouple an abstraction from its implementation so that the two can vary independently" (Gamma *et al*. 1994 Ch4). The abstract class (in our case Product) is the **abstraction** and the Strategy (in our case the ProductPrinter) is the **implementation**. We have encapsulated the product variations in the ProductClass hierarchy and encapsulated the printer Variations behind a ProductPrinter `interface`. The pattern is the **bridge** between the extensible Product abstraction and variable printing implementation-  
+The original description of the pattern (rather cryptically) was "Decouple an abstraction from its implementation so that the two can vary independently" (Gamma *et al*. 1994 Ch4). The abstract class (in our case Product) is the **abstraction** and the Strategy (in our case the ProductPrinter) is the **implementation**. We have encapsulated the product variations in the ProductClass hierarchy and encapsulated the printer Variations behind a ProductPrinter `interface`. The pattern is the **bridge** between the extensible Product abstraction and variable printing implementation.  
 
 The general form of the Bridge Pattern.
 
@@ -357,5 +357,3 @@ Abstraction abstraction = //Any concreate subclass of Abstraction
 abstraction.operation();
 
 ```
-
-END

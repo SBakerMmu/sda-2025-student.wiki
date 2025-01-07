@@ -1,4 +1,4 @@
-# Adding or Changing Behaviour of Closed Classes using Observers
+# Adding or Changing behavior of Closed Classes using Observers
 
 You have probably written code like this which outputs some strings to the console window for debugging or testing
 
@@ -11,7 +11,7 @@ class MyClass
     }
 }
 ```
-This should feel a bit uncomfortable by now, firstly because writing text to the console is very unlikely to be a core responsibility of the class, and secondly because requires modifying a closed class to change it. The objective (to write to the terminal) is a consequence of the `operation()` method being called, not an integral part of the responsibility of the class. We can move this "consequence of" behaviour outside the class using the **Observer pattern**. As the name suggests we can create Observer classes that receive notifications from an object of interest (the **Observable**). The Observer now becomes responsible for processing the notification.
+This should feel a bit uncomfortable by now, firstly because writing text to the console is very unlikely to be a core responsibility of the class, and secondly because requires modifying a closed class to change it. The objective (to write to the terminal) is a consequence of the `operation()` method being called, not an integral part of the responsibility of the class. We can move this "consequence of" behavior outside the class using the **Observer pattern**. As the name suggests we can create Observer classes that receive notifications from an object of interest (the **Observable**). The Observer now becomes responsible for processing the notification.
 
 If we wanted to convert the example above to use the Observer pattern, we could implement it this way.
 
@@ -260,11 +260,11 @@ order.save();
 ```
 Here we have used the Observer pattern to handle a business event - the taking of a restaurant order. We have separated out the code for saving an order from the code that prints the duplicate, and indeed any code that we want to run as a side effect of taking an order. 
 
-The Decorator Pattern allowed us to change or augment the behaviour of class without having to changing its source code, the Observer pattern allows us to add side effects (actions that are consequences of a change in the class state) to a class without changing its source code. 
+The Decorator Pattern allowed us to change or augment the behavior of class without having to changing its source code, the Observer pattern allows us to add side effects (actions that are consequences of a change in the class state) to a class without changing its source code. 
 
 Unlike Decorators which must implement the same interface as the decoratee, the observer pattern allows you to many different notifications to the Observer interface at runtime (for example we would likely need different Observer classes depending on the model of Kitchen Printer in use in that particular restaurant). Adding new Observers at runtime is also simple (for example we might want to sound a buzzer in the kitchen to alert them that a new order had been taken, so the Kitchen staff knows they need to check the printer).
 
-When applying the Observer pattern, we are in effect allowing the class to describe significant events that have occurred to it. We have an extensible mechanism whereby other code can subscribe to and execute their own logic in response to these events. The class and the Observers that handle the event are decoupled. The Observers know about the class, but the class doesn't know about the Observers. Furthermore, the number and behaviour of event handlers can be varied at runtime by attaching (subscribing) different Observers to an object. 
+When applying the Observer pattern, we are in effect allowing the class to describe significant events that have occurred to it. We have an extensible mechanism whereby other code can subscribe to and execute their own logic in response to these events. The class and the Observers that handle the event are decoupled. The Observers know about the class, but the class doesn't know about the Observers. Furthermore, the number and behavior of event handlers can be varied at runtime by attaching (subscribing) different Observers to an object. 
 
 Adding Observers to a class is a good way of making it closed for modification and open for extensibility. You only need to change the source code if you need to add new events.
 

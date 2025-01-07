@@ -1,10 +1,10 @@
 #  Design of a Single Class - Replacing Primitives with Value Objects
 
-In all the examples we have seen we have used **primitive types** (strings, doubles and integers for example) to hold values. It is much better to work with dedicated classes that represent the values in your software design which encapsulate one or more primitive values. Although it is a bit more work to start with, every time you use an instance of your class rather than a primitive, you will see a benefit.
+In all the examples we have seen we have used **primitive types** (doubles and integers for example) and Strings to hold values. It is much better to work with dedicated classes that represent the values in your software design. Although it is a bit more work to start with, every time you use an instance of your class rather than a primitive, you will see a benefit.
 
 In an e-commerce system we can represent prices and discounts as `double` primitives. But then we rely on variable, field and parameter naming to distinguish what is the meaning of each value. 
 
-In retail a non-discounted price is called a **Full Price**, so we can create named class that communicate our intent much better. It has a name which tells us what kind of price it is.
+In retail a non-discounted price is called a **Full Price**, so we can create named class that communicates the purpose of the value - the class has a name which tells us what kind of price it is.
 
 ``` Java
 import java.util.Objects;
@@ -52,9 +52,11 @@ class FullPrice {
 ```
 Note that the class is **immutable** meaning that the data inside cannot be changed once created, so that they behave like primitive values (which also cannot be changed). To do this we declare all the fields as being `final` so that they can only be initialized in the constructor and never changed. 
 
-We can put all the pre-condition, post-condition and class invariant checking code in one place, guaranteeing that when we create an instance, it will be valid (providing you got your pre-conditions right of course). As these objects are immutable, once created, they always remain valid. Clients can then just use instance without having to do further checking, because of the guarantees we have built into the class.  
+We can put all the pre-condition, post-condition and class invariant checking code in one place, guaranteeing that when we create an instance of the FullPrice class, it will be valid. As these objects are immutable, once created, they always remain valid. Clients can then just use instance without having to do further checking, because of the guarantees we have built into the class.  
 
-Classes that replace the use of primitives are called **Value Objects**. This isn't a term you will find in the Java specification; it just means that we have created a type that is intended to replace the use of a primitive type. Two instances of a Value Object are equal when the values of their instance variables are equal - in other words they have content equality. Value Object are classes that represent small things such as values or measures in a specific class, but in doing so provide a single place to put all the creation and usage logic.
+Classes that replace the use of primitive and String values are called **Value Objects**. This isn't a term you will find in the Java specification; it just means that we have created a type that is intended to replace the use of a primitive type. 
+
+Two instances of a Value Object are equal when the values of their instance variables are equal - in other words they have content equality. Value Object are classes that represent small things such as values or measures and provide a single place to put all their creation and usage logic.
 
 Value Object is a **Design Pattern**. Design patterns are solutions for common problems that arise during software design and development. Design patterns are like recipes you follow to write code to solve a small, well-defined aspects of a larger software problem.
 
@@ -62,11 +64,11 @@ Value Object is a **Design Pattern**. Design patterns are solutions for common p
 - There is no special Java keyword that makes a class a Value Object.
 - Value Objects are always immutable (like primitives) - their internal state cannot be changed once created.
 - Value Objects usually encapsulate a small number of primitive values or other Value Objects.
-- If they encapsulate reference types then those types MUST themselves be immutable.
+- If they encapsulate reference types, then those types MUST themselves be immutable.
 - Value Object implement content equality by overriding the equals() and the getHash() methods for testing the equality of contents.
 - Value Object implement override the toString() method.
-- We frequently create static final instances for common concepts such as zero or empty. This means we don't have to create new physical instances for common values, which can be an issue in large systems. Because the Value Object is immutable, there is no problem providing a static instance.
-- Being immutable, value objects are simpler to use and reason about since they can’t change state after creation.  They are also inherently thread-safe, because multiple threads can use them simultaneously without risk of their state being changed.
+- We frequently create static final instances for common values. This means we don't have to create new physical instances for common values, which can be an issue in large systems. Because the Value Object is immutable, there is no problem providing a static instance.
+- Being immutable, value objects are simpler to use and reason about since they can’t change state after creation. They are also inherently thread-safe, because multiple threads can use them simultaneously without risk of their state being changed.
 
 
 
@@ -119,11 +121,11 @@ public final class ValueObject {
 
 Recall that Java has primitive and reference types. 
 
-`==` checks values for primitive types, but only checks the referential equality of two objects (i.e. both sides of the operation are the same instance in memory). 
+`==` checks value equality for primitive types, but only checks the reference equality of two objects (i.e. both sides of the operation are the same instance in memory). 
 
-The default Object.equals() method also only checks the referential equality of two objects (i.e. equivalent to `==`), so we need to override this default implementation to check the contents of our class. 
+The default Object.equals() method also only checks the referential equality of two objects (i.e. equivalent to `==`), so we need to override this default implementation to check the contents of our class to achieve content equality. 
 
-Writing equals() correctly requires some care. You need to determine which fields participate (usually all of them) and then write the equality correctly. 
+Writing equals() correctly requires some care. You need to determine which fields participate (usually all of them) and then write the equality test correctly. 
 
 The signature is `public boolean equals(Object obj)` so you need to deal with `obj` being null and also `obj` being a different class (in both cases return false).
 
@@ -142,23 +144,25 @@ Once we have established that we are dealing with a non-null reference value of 
 
 > ⚠ If you implement `equals()` you must implement `hashCode() and vice-versa`.
 
-Some algorithms and data structures use the hash code value as a representation of a contents of the object - most notably the HashMap. For performance, an algorithm might test the hashcode values first (single integer compare), and only if they are the same, then call `equals()`. If two equal objects return different hashcode values, then the equals() method may never be called.
+Some algorithms and data structures use the hash code value as a representation of a contents of the object - most notably the HashMap. An algorithm might test the hash code values first because this is a highly performant operation, and then only call `equals()` if the hash codes are equal. If two equal objects return different hash code values, then the equals() method may never be called.
 
 As with `equals()`, there are a set of rules for implementing the `hashCode()` method.
  
 - It must be **consistent** like `equals`:  `hashCode()` must consistently return the same integer, provided no information used in equals comparisons on the object is modified.
 - If two objects are equal according to the `equals()` method, their `hashCode()` methods must return the same integer value.
-- Hash codes are not necessarily unique, but a good hashcode method distributes values widely.
+- Hash codes are not necessarily unique, but a good hashCode() method implementation distributes values widely.
 
-> ☑ We strongly advise you use`static int hash(Object... values)` method of `java.util.Objects` is helpful in generating suitable hash values when there are more than one field involved in the `equals`. This is surprisingly hard to do well yourself.
+> ☑ We strongly advise you use `static int hash(Object... values)` method of `java.util.Objects` is helpful in generating suitable hash values when there are more than one field involved in the `equals`. This is surprisingly hard to do well yourself.
  
-> ☑ If the Value Object is immutable (which it should be) you could calculate the hash value at construction time, and save the computation everytime hashCode() is called.
+> ☑ If the Value Object is immutable (which it should be) you could calculate the hash value at construction time, and save the computation every time hashCode() is called.
 
 ## Value Objects - A worked example
 
-Our Product class isn't very useful at present because it has nothing that identifies the product. For the product to be sold in a shop or stocked in a warehouse, are going to need a numeric identity that can be printed on a barcode and scanned in the warehouse or at a Point of Sale (POS) in a shop. Packaged products have the identity barcode on the packaging, clothing (garments) typically have the identity barcode on a 'swing ticket' (so a garment can be hung on a rail or hanger without any packaging).
+Our Product class isn't very useful at present because it has nothing that identifies the product. For the product to be sold in a shop or stocked in a warehouse, are going to need a numeric identity that can be printed on a barcode and scanned in the warehouse or at a Point of Sale (POS) in a shop. 
 
-There is a global standard for product ids called the GTIN or Global Trade Item Number (GS1 2024) so that goods can be uniquely identified through the supply chain. The standard also specifies how the number should be represented as a barcode.
+Packaged products usually have the identity barcode on the packaging. Clothing (garments) typically have the identity barcode on a 'swing ticket' so a garment can be hung on a rail or hanger without any packaging.
+
+There is a global standard for product ids called the GTIN or Global Trade Item Number (GS1 2024) so that products can be uniquely identified through the supply chain. The standard also specifies how a GTIN number should be represented as a barcode.
 
 A GTIN-13 code has 13 digits 
 
@@ -392,7 +396,7 @@ if(scannedGtin.equals(gtin))
 
 ## Writing Custom Exceptions
 
-The Java library provides a number of standard exceptions which could be thrown when pre-conditions, post-conditions or invariants are invalid.
+The Java library provides standard exceptions which could be thrown when pre-conditions, post-conditions or invariants are invalid.
 
 The above example uses a set of related custom Exception classes which are part of the representation of a GTIN13 identifier. Providing custom typed exceptions separates out the logic of creating the message, makes exceptions independently testable and provides additional context to anyone catching or reading the exception. 
 
@@ -436,11 +440,11 @@ Parsing an invalid barcode such as "3200000003779" provides a strongly typed exc
 
 ## DRY, Primitive Obsessions and Value Objects
 
-Martin and Beck (2019, p78) described the use of raw primitives rather than encapsulating them in meaningful classes as **Primitive Obsession** and observed that 'We find many programmers are curiously reluctant to create their own fundamental types'. The cure for Primitive Obsession is to create Value Object style classes that represent concepts in your software product.
+Martin and Beck (2019, p78) described the use of primitives and Strings rather than encapsulating them in meaningful classes as **Primitive Obsession** and observed that 'We find many programmers are curiously reluctant to create their own fundamental types'. The cure for Primitive Obsession is to create Value Object style classes that represent concepts in your software product.
 
 If there are primitives in your code base chances are that some code such as checks, arithmetic, number rounding etc. will be repeated within the code base. Identifying these primitives and encapsulating them in meaningful classes means that potentially repeated code is put in one place - the encapsulated class. This is a powerful application of the **Don't repeat yourself (DRY)** principle. 
 
-The **DRY** principal states that 'Every piece of knowledge must have a single, unambiguous, authoritative representation within a system.' (Thomas and Hunt, 2020 Ch 8 Topic 9). When knowledge of any kind is duplicated within a software system it increases the likelihood that a change will be made in one place will but not duplicated successfully in all the others, leading to the software to diverge in its handling of that particular piece of knowledge. 
+The **DRY** principal states that 'Every piece of knowledge must have a single, unambiguous, authoritative representation within a system.' (Thomas and Hunt, 2020 Ch 8 Topic 9). When knowledge of any kind is duplicated within a software system it increases the likelihood that a change will be made in one place will but not duplicated successfully in all the others, leading to the software to diverge in its handling of that piece of knowledge. 
 
 > ☑ Write classes conforming to the **Value Object** pattern and use as types in class fields, method parameters and method returns as replacements for primitives wherever possible. There is a small amount of up-front work to create and test the class, but the benefits are gained every time the value object is used in client code.
 
@@ -449,11 +453,11 @@ Code that enforces pre-conditions, post-conditions and class invariants will thr
 
 ## A Note on Checksums in identities
 
-A GTIN13 string is typically read using a barcode scanner but can be typed into a user interface (for example when a product won't scan at the till and the sales person has to type the code instead - this is why the GTIN13 number is also printed below the barcode -it's called the Human Readable Interpretation in the specification). The checksum calculation provides a check that the number has been read or typed in correctly.
+A GTIN13 string is typically read using a barcode scanner but can be typed into a user interface (for example when a product won't scan at the till and the salesperson has to type the code instead - this is why the GTIN13 number is also printed below the barcode -it's called the Human Readable Interpretation in the specification). The checksum calculation provides a check that the number has been read or typed in correctly.
 
-Another example is the long card number on a credit or debit card, which is called the PAN (Primary Account Number). Again this is something that can be machine read (via the magnetic stripe on the back of the card) or typed in (as would be the case when typing a card number into a website or mobile app). Payment card (the generic term for credit, debit and charge cards) numbers also have a check digit, which is calculated using the [Luhn](https://en.wikipedia.org/wiki/Luhn_algorithm) algorithm.
+Another example is the long card number on a credit or debit card, which is called the PAN (Primary Account Number). Again, this is something that can be machine read (via the magnetic stripe on the back of the card) or typed in (as would be the case when typing a card number into a website or mobile app). Payment card (the generic term for credit, debit and charge cards) numbers also have a check digit, which is calculated using the [Luhn](https://en.wikipedia.org/wiki/Luhn_algorithm) algorithm.
 
-Unlike GTINS, PAN Numbers can have different lengths, but consist of a **bank identification number** (BIN), an individual customer account number and a check digit.
+Unlike GTINS, PAN Numbers can have different lengths but consist of a **bank identification number** (BIN), an individual customer account number and a check digit.
 
 | BIN Number | Customer Account Number | Checksum Digit |
 |------------|-------------------------|----------------|
@@ -472,6 +476,4 @@ A UUID algorithm generates a 128-bit number, which is usually displayed to a hum
 
 Unlike GTINs or PANs there is no central authority creating UUIDs - they are essentially random numbers being generated by an algorithm. Technically they are not guaranteed to be unique but the chance of a collision (two UUIDs being identical) is vanishingly small. Consequently, UUIDs are widely used to generate unique identifiers within computer programs without having to use a central source. UUIDs are applied to identify things like requests, responses, messages, log entries, versions and access tokens. There is no check digit in a UUID which makes them a poor choice for manual data entry or scanning. 
 
-A common use case for a UUID is the primary key for a database record as any machine in a network can generate a unique UUID without the overhead of calling some central service. Whilst using UUIDs for primary keys is fine in student projects, there can be issues using UUIDs as primary keys in real-world database systems owning to their size (128bits) and randomness. 
-
-END
+A common use case for a UUID is the primary key for a database record as any machine in a network can generate a unique UUID without the overhead of calling some central service. Whilst using UUIDs for primary keys is fine in student projects, there can be issues using UUIDs as primary keys in real-world database systems owning to their size (128bits) and randomness.

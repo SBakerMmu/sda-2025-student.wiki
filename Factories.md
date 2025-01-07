@@ -1,7 +1,7 @@
 # Patterns for Creating Objects
 
 ## New Objects and Constructors
-In Java the standard method for creating an **instance** of a class is by using the new operator. For example
+In Java the standard method for creating an **instance** of a class is by using the new operator. For example:
 
 ``` Java
 FullPrice fullPrice = new FullPrice(100.0d);
@@ -10,19 +10,21 @@ TaxCalculation standardTax = new StandardTax();
 Product product = new AmazonProduct(new ASIN("B09P4L33SW"), fullPrice, minimumPrice, standardTax);
 ```
 
-Example the code `FullPrice fullPrice = new FullPrice(100.0d);` is a **class instance creation expression** (in this case) creating a new instance of the FullPrice class. Conceptually, when this line of code is executed:
+Example the code `FullPrice fullPrice = new FullPrice(100.0d);` is a **class instance creation expression** (in this case) creating a new instance of the FullPrice class.
+
+Conceptually, when this line of code is executed:
 
 1. Memory is allocated for the new class instance and all its fields. This means all the fields declared by the class and all the fields declared in its superclass(es) if the class. Our code assumes that there will be enough memory available - there isn’t a way to test if there is sufficient memory before calling new to create an object because the Java Virtual Machine (JVM) manages memory allocation and de-allocation dynamically and automatically. If it turns out there isn’t enough memory to allocate for a new object, the JVM will throw an `OutOfMemoryError`.
 2. As each new field instance is created, it is initialized to its default value (we discussed the default values for primitive types earlier, and recall that the default value for reference types is `null`).
 3. Then a **Constructor** is invoked. A Constructor is a special method which has the same name as the class. Like methods, constructors can be overloaded by providing different signatures. The specific Constructor used depends on the signature (the number and type of the parameters). The role of Constructor is to initialise any the fields belonging to the class that we want to have a non-default value. The constructors in the superclass(es) do the same for any fields belonging to the superclass(es). Invoking a constructor results in invoking at least one constructor for each superclass.
 4. The value of a class instance creation expression is a **reference** to the newly created object of the specified class. In this case the variable `fullPrice` is holding the reference. You can think of a reference as holding the memory address of the object (although you cannot directly access the underlying memory through the reference). When you perform operations using a reference the runtime is responsible for performing the operations on the correct memory locations. This is why when you copy a reference, you don't create a copy of the object, all you are doing is creating another variable holding the same memory address.
 
-The more complex example shown above is creating instance of AmazonProduct. In this case sufficient memory will need to allocated for references to the ASIN object, the FullPrice object, the MinimumPrice object and the StandardTax object. Remember that the type of these references are not necessarily the same as the classes we have created, but must be compatible.
+The more complex example shown above is creating instance of AmazonProduct. In this case sufficient memory will need to allocated for references to the ASIN object, the FullPrice object, the MinimumPrice object and the StandardTax object.
 
 ## Garbage Collection
-As long as we hold on to at least one reference to the object, the Java Virtual Machine (JVM) will keep the object in memory. But when all the variables holding the reference go out of scope or are set to `null` then the object becomes unreachable (there are no references to the memory in the program) and becomes the object becomes a candidate for **Garbage Collection**. 
+If we hold on to at least one reference to the object, the Java Virtual Machine (JVM) will keep the object in memory. But when all the variables holding the reference go out of scope or are set to `null` then the object becomes unreachable (there are no references to the memory in the program) and becomes the object becomes a candidate for **Garbage Collection**. 
 
-Any unreachable objects are taking up memory that cannot be used for new objects until the unreachable memory is reclaimed (the object is said to be destroyed). Every now and again the JVM stops your program execution and the JVM finds all the unreachable objects and reclaims the memory. The benefit of Garbage Collection is that memory that is no longer used is constantly being reclaimed without you as a programmer having to think very much about it or write code for memory management. 
+Any unreachable objects are taking up memory that cannot be used for new objects until the unreachable memory is reclaimed (the object is said to be destroyed). Every now and again the JVM stops your program execution and the JVM finds all the unreachable objects and reclaims the memory. The benefit of Garbage Collection is that memory that is no longer used is constantly being reclaimed without you having to think very much about it or write code for memory management. 
 
 This doesn't mean you can entirely forget about memory management. Creating large objects such as big arrays or lists and keeping references to them longer than necessary would be an example of poor memory management. Creating large static objects also consumes memory (memory used by static variables cannot be garbage collected).
 
@@ -38,12 +40,10 @@ assuming we have not kept the references to the ASIN, FullPrice, MinimumPrice an
 
 The implementors of Garbage collecting languages such as Java and C# have put a lot of effort into making the process as fast and efficient as possible, but Garbage Collection has a cost, and you cannot predict when the collector will freeze the operation of the program to reclaim space in memory.
 
-Other languages (the C and C++ languages for example) make the programmer responsible for allocating and freeing memory as part of their program code. The main reason for wanting to take responsibility for memory management is that it is more performant and the developer has complete control over when memory is freed - something that is not the case with Garbage Collection. 
-
-Doing your own memory management is challenging and has a much higher risk of allocating but failing to deallocate memory - causing a memory leak which will ultimately run the program out of memory. Other issues are creating a reference but not allocating the memory or deleting the object but accidentally retaining a reference. If you then try and use a reference its pointing a random block of memory and the program will either crash or corrupt. This is what cause the CrowdStrike failure in July 2024, an invalid memory dereference crashed the program and (because of the code was running at the Kernel level) the operating system. 
+Other languages (the C and C++ languages for example) make the programmer responsible for allocating and freeing memory as part of their program code. The main reason for wanting to take responsibility for memory management is that developer has complete control over when memory is freed - something that is not the case with Garbage Collection. 
 
 ## Static Fields
-In Java, it is possible to declare a field in a class as being `static`. If a field is declared static, there is one allocation of memory to the field contents which is referenced via class name. No instances of the class need to be created. `static` fields are initialised to their default value and can also be initialised through direct initialisation or an initialisation block. These two initialisations are equivalent
+In Java, it is possible to declare a field in a class as being `static`. If a field is declared static, there is one allocation of memory to the field contents which is referenced via class name. No instances of the class need to be created. `static` fields are initialised to their default value and can also be initialised through direct initialisation or an initialisation block. For example, these two initialisations are equivalent.
 
 ``` Java
 public class MyClass {
@@ -60,7 +60,7 @@ public class MyClass {
 
 Static fields do have a role in design:
 
-- static fields used to hold constant primitive values  (and if so use the CONSTANT_NAME naming convention)
+- static fields used to hold constant primitive values (and if so use the CONSTANT_NAME naming convention)
 - static fields used to create a single instance of a readonly class. 
 
 In both cases the field must be qualified with the `final` keyword to make them read only. The design of any class that is used this way must also be invariant (generally speaking all its fields are `final`).
@@ -117,7 +117,7 @@ The other thing to note that the second of these creation methods can return `nu
 
 ## Creating Subclasses of Abstract Products 
 
-In our system now we have concrete `RetailProduct` and `AmazonProduct` classes which are both subclasses of the abstract `Product` class. We have handled the structural variations between RetailProduct and AmazonProduct, and can work with the common `Product` type. But we have a new problem when it comes to deciding which concrete Product class to instantiate.
+In our system now we have concrete `RetailProduct` and `AmazonProduct` classes which are both subclasses of the abstract `Product` class. We have handled the structural variations between RetailProduct and AmazonProduct and clients can work with the common `Product` type. But we have a new problem when it comes to deciding which concrete Product class to instantiate.
 
 We could write a method such as this which takes some form of indicator as to which concrete class is needed.
 
@@ -140,7 +140,7 @@ Product create(String type, String id, FullPrice price, MinimumPrice minimumPric
 
 As before with the tax type example, adding a new product type requires us to edit and expand the if/then statement (the same need to change or expand would be true if we had used enums and a switch statement instead of strings and an if statement). This means changing the method with the possibility of introducing an error and at the very least require a retesting of all the other options to ensure that they had not been changed accidentally.
 
-The thing that is varying here is the creation of specific concrete classes. As before we can identify a common interface, and encapsulate each different concrete class creation method into an implementation of that interface.
+The thing that is varying here is the creation of specific concrete classes. As before we can identify a common interface and encapsulate each different class creation method into an implementation of that interface.
 
 This is the common interface. 
 
@@ -269,7 +269,7 @@ Depending on which ConcreteFactory class is used, either instances of ConcreteCl
 
 Normally a single instance of a ConcreteFactory class is created at runtime. All clients using a given factory get new objects with the same concrete implementation. We can change which concrete implementations get created by changing to a different ConcreteFactory class (swap ConcreteFactory2 for ConcreteFactory1 for example).
 
-This should look similar to the way we handled different tax calculations using   [the Strategy Pattern](strategy). Using the strategy pattern we hid different implementations of the tax calculation behind a common abstract interface. 
+This should look like the way we handled different tax calculations using [the Strategy Pattern](strategy). Using the strategy pattern we hid different implementations of the tax calculation behind a common abstract interface. 
 
 The Abstract Factory pattern is similar, but instead of putting any number of different algorithms behind an abstract interface we have put any number of class constructors behind an abstract interface. In the strategy example we can vary the tax calculation, with the abstract factory we can vary which concrete class is actually instantiated.
 
@@ -372,7 +372,7 @@ Most books show the AbstractFactory pattern as being used to create a family of 
 
 There are times when object creation is expensive in terms of time or resources or both. Looking up data to create from a database or a file store would be good examples where a creation operation could be expensive. We can also use the AbstractFactory pattern to vary the way that objects are created, which is a different use case to varying the concrete implementations of an interface.
 
-For example assume we have a class that is expensive to create called `ExpensiveObject` because to create it we need to look up data from a file or database in order to create an instance.
+For example, assume we have a class that is expensive to create called `ExpensiveObject` because to create it we need to look up data from a file or database in order to create an instance.
 
 The Factory interface
 
@@ -385,7 +385,7 @@ public interface ExpensiveObjectAbstractFactory {
 
 ```
 
-The first implementation of the ExpensiveObjectFactory interface looks up the data and creates the object as you would expect
+The first implementation of the ExpensiveObjectFactory interface looks up the data and creates the object as you would expect:
 
 ``` Java
 
@@ -401,7 +401,7 @@ public class ExpensiveObjectLookupFactory implements ExpensiveObjectAbstractFact
 
 ```
 
-however a different implementation might create the object once, and when asked for another instance return the same instance.
+however a different implementation might create the object once, and when asked for another instance returns the *same* instance.
 
 
 ``` Java
@@ -454,7 +454,7 @@ public class ExpensiveObjectTTLFactory implements ExpensiveObjectAbstractFactory
     }
 }
 ```
-> 🛈 These are code examples and are not thread safe, in reality we would use a caching library which dealt with all the thread safety issues.
+> 🛈 These are code examples and are not thread safe - use a caching library which deals with all the thread safety issues.
 
 Another option is a **sliding expiry** in which refreshes the creationTime on a cache hit. This model should be combined with a maximum TTL so that frequently accessed data does not become too stale.
 
@@ -464,7 +464,7 @@ Using the AbstractFactory pattern means that we can not only vary the concrete c
 
 ## Factory Method Pattern
 
-There is problem with the way we have implemented the `ExpensiveObjectLookupFactory`, `ExpensiveObjectSingletonFactory` and `ExpensiveObjectTTLFactory`. All implementations directly instantiate a concrete class (`new ExpensiveObject`). Although we can vary the lifetime, we can't vary which concrete class actually gets instantiated. We can fix this by using the **Factory Method** pattern.
+There is problem with the way we have implemented `ExpensiveObjectLookupFactory`, `ExpensiveObjectSingletonFactory` and `ExpensiveObjectTTLFactory`. All implementations directly instantiate a concrete class (`new ExpensiveObject`). Although we can vary the lifetime, we can't vary which concrete class actually gets instantiated. We can fix this by using the **Factory Method** pattern.
 
 As we want to vary which the concrete class is instantiated, we first need to define a common abstract interface for all these expensive objects. Let's say that the two concrete classes are `ExpensiveFileObject` and `ExpensiveDatabaseObject` and they both implement this interface.
 
@@ -484,7 +484,7 @@ public class ExpensiveDatabaseObject implements AbstractExpensiveObject
     //implementation
 }
 ```
-Next we change the `ExpensiveObjectSingletonFactory` to be an abstract class with an abstract method that caches and returns the AbstractExpensiveObject type rather than a concrete type.
+Next, we change the `ExpensiveObjectSingletonFactory` to be an abstract class with an abstract method that caches and returns the AbstractExpensiveObject type rather than a concrete type.
 
 ``` Java
 public abstract class ExpensiveObjectSingletonFactory implements ExpensiveObjectAbstractFactory {
@@ -752,13 +752,3 @@ public class ConcreteClass extends AbstractClass
 
 ```
 You could also implement TemplateMethod using Strategies to supply operation1 and operation2. This would be an example of using aggregation over inheritance.
-
-END
-
-
-
-
-
-
-
-

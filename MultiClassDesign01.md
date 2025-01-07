@@ -53,7 +53,7 @@ Recall we defined a class that calls any **member** (fields or methods) of your 
 
 There is a many-to-many (written as `*..*`) relationship between clients and suppliers - one client may have many suppliers, one supplier may have many clients.  
 
-- There is coupling to a supplier class where a client class calls any member of the supplier class. This includes any classes that inherit (using the extends keyword) the class because the subclass uses operations on the superclass.
+- There is coupling to a supplier class where a client class calls any member or constructor of the supplier class. This includes any classes that inherit (using the extends keyword) the class because the subclass uses operations on the superclass.
 - When there is any form of coupling to a supplier class, we also say that the client class has a **dependency** on the supplier class or there is a **connection** between the client and the supplier classes.  
 - The amount of coupling to the supplier class is related to the number of client classes that couple to it and the number of times in the code base client classes use the supplier class. 
 - Big classes tend to have a lot of clients and their internal implementation depend on a lot of suppliers.
@@ -61,7 +61,7 @@ There is a many-to-many (written as `*..*`) relationship between clients and sup
 
 Where there is coupling, then
 
-- When we make a change in the signature of any members of the supplier class, we have to change and recompile all the code that is coupled to the supplier.
+- When we make a change in the signature of any members or constructors of the supplier class, we have to change and recompile all the code that is coupled to the supplier.
 - When we make a change in the implementation of any operations implemented by the supplier, we need to retest all the code that is coupled to the supplier.
 
 Coupling between classes is necessary because classes need to work together to solve problems. We *want* to ensure that key concepts and rules are implemented in a single class that is reused within the system (the **Don't Repeat Yourself or DRY principal**).
@@ -199,7 +199,7 @@ Reducing the number of responsibilities for a class makes for smaller classes, b
 
 In Java, classes have fields, which are either of primitive type or reference types. We know that it is good design practice to hide these fields by making them private and only allowing read or update via the operations defined by the public API.
 
-Some classes have mostly 'knowing' responsibilities - they exist to hold data and have very little behaviour. Some classes are mostly behavioural - for example a Facade class (see later) would probably have very few fields (they know very little), its entire responsibility is to provide simple methods that perform complex networks of operations on different classes.
+Some classes have mostly 'knowing' responsibilities - they exist to hold data and have very little behavior. Some classes are mostly behavioral - for example a Facade class (see later) would probably have very few fields (they know very little), its entire responsibility is to provide simple methods that perform complex networks of operations on different classes.
 
 Hiding fields presents a problem for classes whose responsibilities are primarily about holding and exposing data. Take the example of a class holding data about a Product for an eCommerce site. Our ecommerce application probably needs to hold data on (for example) the product's code, name and description. In addition, our hypothetical ecommerce system may also put products into Categories (Shirts, Jackets, Dresses, Cushions etc. ) and Categories into Departments (Men's, Women's, Homeware etc.).
 ```Java
@@ -670,9 +670,9 @@ public void takePayment(double amount, String cardNumber, int expiryYear, int ex
 }
 ```
 
-There is an industry term **Flaky Tests** for tests that sometimes pass and sometimes fail, even when the code under test hasn't changed. The cause is often that the code under test has a dependency on something that is **non-deterministic**  - you get different behaviour every time you run the test. Common sources of non-deterministic behaviour are looking up time, looking up some form of system configuration and use of random numbers.  
+There is an industry term **Flaky Tests** for tests that sometimes pass and sometimes fail, even when the code under test hasn't changed. The cause is often that the code under test has a dependency on something that is **non-deterministic**  - you get different behavior every time you run the test. Common sources of non-deterministic behavior are looking up time, looking up some form of system configuration and use of random numbers.  
 
-> ☠ Do not take dependencies on concrete classes that have **non-deterministic** behaviour - time being a great example. Always create a provider interface so that you can substitute the real non-deterministic thing for a provider under your control.   
+> ☠ Do not take dependencies on concrete classes that have **non-deterministic** behavior - time being a great example. Always create a provider interface so that you can substitute the real non-deterministic thing for a provider under your control.   
 
 ## The Dependency Inversion Principle (DIP)
 

@@ -9,15 +9,15 @@ Although you can declare fields and not initialise them, they are implicitly ini
 ``` Java
 class MyClass
 {
-    private int x; //A field of primitive type which is an instance variable, implicitly initialized to 0; 
-    private int y = 10; //A field of primitive type is an instance variable, explicitly initialized to 10;
-    private MyClass myClass1; A field of reference type which is an instance variable, implicitly initialized to null;   
-    private MyClass myClass2 = new MyClass(); A field of reference type which is an instance variable, explicitly initialized to an instance;   
+    private int x; //A field of primitive type, which is an instance variable, implicitly initialized to 0; 
+    private int y = 10; //A field of primitive type, which is an instance variable, explicitly initialized to 10;
+    private MyClass myClass1; A field of reference type, which is an instance variable, implicitly initialized to null;   
+    private MyClass myClass2 = new MyClass(); A field of reference type, which is an instance variable, explicitly initialized to an instance;   
 }
 ```
-☑ Prefer explicit initialisation, because then your intention is clear - is the absence of initialisation by design or by accident?. 
+☑ Prefer explicit initialisation, because then your intention is clear - is the absence of initialisation by design or by accident? 
 
-Using explicit initialisation in the class declaration makes your intentions clear,as in this example
+Using explicit initialisation in the class declaration makes your intentions clear, as in this example
 
 ``` Java
 class MyClass
@@ -33,18 +33,14 @@ The same is true for **local variables** - variables which are declared within m
 ``` Java
 class MyClass
 {
-    private int x = 0; 
-    private int y = 10; 
-    private MyClass myClass1 = null;
-    private MyClass myClass2 = new MyClass();    
-    
+    ...
     double myMethod() {
         double val = 0.0; //val is declared and scoped to the method 
     }
     
 }
 ```
-☑ Variables should have the tightest possible scope. Do not make what should be a local variable a field.
+☑ Variables should have the tightest possible scope. Do not make what should be a local variable a field (instance variable).
 
 ``` Java
 class MyClass
@@ -74,9 +70,9 @@ class MyClass
 
 We write classes so that they supply useful functionality to other classes. Code that calls any **member** (fields or methods) of your class is called a **client** of your class. Conversely, your class is a **supplier** to a client.
 
-The members you expose are the **application programming interface** or **API**  of your class. The use of the word interface is different to the Java `interface` keyword. The term interface in **application programming interface** means all the fields, methods and types that a developer needs to know in order to use your class and the term applies regardless if your class is a standard class,`extends` an abstract superclass or `implements` a Java interface.
+The members you expose are the **application programming interface** or **API**  of your class. The use of the word interface is different to the Java `interface` keyword. The term interface in **application programming interface** means all the fields, methods and types that a developer needs to know in order to use your class and the term applies regardless if your class is a standard class, `extends` an abstract superclass or `implements` a Java interface.
 
-> ☑ When writing classes that will be used by others, how the API works is a key part of software design process because it will determine how easily another developer can use your class. Whole books are written on the subject of what makes a good API, but you want to your API to cause other developers the least work as possible when using your class. Work here means both typing (the amount of code needed to be written) and cognitive work (how much effort it takes to understand what your class does). 
+> ☑ When writing classes that will be used by others, how the API works is a key part of software design process because it will determine how easily another developer can use your class. Whole books are written about what makes a good API, but you want to your API to cause other developers the least work as possible when using your class. Work here means both typing (the amount of code needed to be written) and cognitive work (how much effort it takes to understand what your class does). 
 
 
 ## Minimising access to your class
@@ -85,14 +81,14 @@ When you create a class in Java you want to *hide* as much of its implementation
 
 Java provides mechanisms for access control, to prevent the users of a package or class from accessing unnecessary details of the implementation of that package or class. If access is permitted, then the accessed entity is said to be **accessible** (Oracle, 2024 Ch 6.6).
 
-When you declare a new class in Java, you can indicate the level of access permitted to its members (fields and methods). Java provides four levels of
+When you declare a new class in Java, you can indicate the level of access permitted to its members (fields and methods) and constructors. Java provides four levels of
 **access specifiers**. Three of the levels must be explicitly specified 
 
 - `private`
 - `protected`
 - `public`
 
-If no access specifier is used then the member is implicitly `package private`.
+If no access specifier is used, then the member or constructor is implicitly `package private`.
 
 `private` means that the member or constructor is only accessible within the declaring class. 
 
@@ -110,11 +106,11 @@ package mypackage;
 public class MyClass {
 }
 ```
-If you create a Java class without a package name then you are using the **unnamed** or **default package** or which has no name. (Oracle, 2024 Ch 7.6).
+If you create a Java class without a package name, then you are using the **unnamed** or **default package** or which has no name. (Oracle, 2024 Ch 7.6).
 
 Java packages have multiple purposes.
 
-- Packages avoid name conflicts. On any large system sooner or later you would get two different classes or interfaces that need the same name. By putting classes and interfaces within packages, you prevent naming conflicts because the class name actually becomes `packagename.classname` or `packagename.interfacename`. Package names are a kind of **namespace** - a namespace ia a prefix to a name that makes the same name unique. Another example of namespacing is internet domain names. Without using the domain name as a namespace, every website would need to have unique page names - most universities have a `/study` page, but the domain name `https://www.mmu.ac.uk` acts as a namespace so that the study page in <https://www.mmu.ac.uk/study> is distinguished from the study page at <https://www.birmingham.ac.uk/study>.
+- Packages avoid name conflicts. On any large system sooner or later you would get two different classes or interfaces that need the same name. By putting classes and interfaces within packages, you prevent naming conflicts because the class name actually becomes `packagename.classname` or `packagename.interfacename`. Package names are a kind of **namespace** - a namespace is a prefix to a name. An example of namespacing is internet domain names. Without using the domain name as a namespace, every website would need to have unique page names - most universities have a `/study` page, but the domain name `https://www.mmu.ac.uk` acts as a namespace so that the study page in `https://www.mmu.ac.uk/study` is distinguished from the study page at `https://www.birmingham.ac.uk/study`.
 
 - Packages avoid source code file conflicts. Java files can contain at most one public class and the (case-sensitive) filename must match the name of the public class. To prevent having to have two .java files of the same name in the same directory the directory structure on disk also matches the package structure (packages can contain sub packages).
 
@@ -126,7 +122,7 @@ Java packages have multiple purposes.
 
 Java package names are lower cased to avoid conflict with the names of classes or interfaces.
 
-At student level programming your Java main file (typically) does not live in a package (which puts it in the unnamed package), but the other classes that make up your program should go into packages, for example you might create packages named
+In a student project your Java main file (typically) does not live in a package (which puts it in the unnamed package), but the other classes that make up your program should go into packages, for example you might create packages named:
 
 `service` (contains your service classes)
 
@@ -141,7 +137,7 @@ In professional Java programming, it is a convention to use a reversed domain na
 `com.example.myapp.util`
 
 ### Packages for Access Control
-From the point of view of class design it is the access control we are mainly interested in. Consider the following example
+From the point of view of class design it is the access control we are mainly interested in. Consider the following example:
 
 Anything declared `public` can be accessed from different classes and different packages. In this example we have  a public field and a public method in a public class.  
 
@@ -183,15 +179,15 @@ public class Main {
     }
 }
 ```
-> ⚠ IntelliJ will usually provide a prompt to import the package if it sees a non fully-qualified type identifier.
+> ⚠ IntelliJ will usually provide a prompt to import the package if it sees a non fully qualified type identifier.
 
-> ⚠ Behind the scenes, the Java compiler also automatically imports all public classes and interfaces declared in the predefined package `java.lang` because that package provides classes that are fundamental to the design of the Java programming language such as `String` and `Throwable`. See the documentation for the`java.lang` package for more detail.
+> ⚠ Behind the scenes, the Java compiler also automatically imports all public classes and interfaces declared in the predefined package `java.lang` because that package provides classes that are fundamental to the design of the Java programming language such as `String` and `Throwable`. See the documentation for the `java.lang` package for more detail.
 
 ## Package Private
 
-Assuming we don't want to make some members of MyClass available, we can fix this by removing the `public` access from MyClass and its members
+Assuming we don't want to make some members of MyClass available, we can fix this by removing the `public` access from MyClass and its members.
 
-However, When a class or member does not have an explicit access specification, it is **package-private** - which means that it is accessible to other classes in the same package. 
+However, when a class, constructor or member does not have an explicit access specification, it is **package-private** - which means that it is accessible to other classes in the same package. 
 
 > ☠ Note this code example will stack overflow if you run it - it's just to show the access rules
 
@@ -245,7 +241,7 @@ class MyPackagePrivateClass {
 }
 ```
 
-When coding Java classes it is tempting just to make the class and all its members `public` but this is making all of your implementation accessible, which means that any client can access any class or method, which means you will not be able to change them without (potentially) breaking the client. 
+When coding Java classes it is tempting just to make the class and all its members `public`, but this is making all of your implementation accessible, which means that any client can access any class or method, which means you will not be able to change them without (potentially) breaking the client. 
 
 Instead, if you initially make classes package private and all members `private` you will need to expose each class or member on an as needed basis. 
 
@@ -254,7 +250,7 @@ Instead, if you initially make classes package private and all members `private`
 
 ## Fields
 
-Providing direct access to fields either by making them public or package-private is bad design, It exposes internal implementation which you want to keep hidden, but also means that you have no control over any values set by the client. 
+Providing direct access to fields either by making them public or package-private is bad design. It exposes internal implementation which you want to keep hidden, but also means that you have no control over any values set by the client. 
 
 For example a simple class representing a Product in an e-commerce site. 
 
@@ -266,7 +262,7 @@ public class Product {
 ```
 We have exposed our data directly to the client code, and the client will have to work out its own way of applying discount to the full price.
 
-It is better design to make the fields private and then write methods to manage the access to the data. For example, we probably do not want to change the full price of a product, but do want to apply a discount. Rather than just exposing fields, a better design is to provide an API that manages the process of changing a price. 
+It is better design to make the fields private and then write methods to manage the access to the data. For example, we probably do not want to change the full price of a product but do want to apply a discount. Rather than just exposing fields, a better design is to provide an API that manages the process of changing a price. 
 
 ``` Java
 
@@ -302,9 +298,9 @@ Static (class variables) are almost never good design.
 - A class variable is **global state**. All objects share the same global value, so modifying a class variable affects all objects. This can lead to unintended side effects and errors because the value has been changed from outside the instance.
 - A class variable is not thread safe - multiple threads can modify a class variable concurrently which again can lead to unintended side effects and errors.
 
-Therefore, using static fields that should be very a very exceptional design case, and even then there are better ways of providing it.
+Therefore, exposing static fields should be very a very exceptional design case.
 
-There is one exception to this guidance is for creating **constants** using `static final` fields. With constants the fact that there is only value in the entire program is desirable and the `final` declaration means that the value cannot be changed once it is initialized. Constants are safe because (as the name suggests) they can't be changed - they are **immutable**.
+There is one exception to this guidance, creating **constants** using `static final` fields. With constants the fact that there is only value in the entire program is desirable and the `final` declaration means that the value cannot be changed once it is initialized. Constants are safe because (as the name suggests) they can't be changed - they are **immutable**.
 
 The Java naming convention for constants is to capitalize the name.
 
@@ -324,9 +320,9 @@ public class Product {
 
 ## Access control for subclasses
 
-As well as hiding implementation from non-related classes, you also need to prevent unintended access to implementation by subclasses for exactly the same reasons. Again the `private` access modifier keeps things private, but to make internals of the superclass accessible to subclasses the `protected` access modifier is used.
+As well as hiding implementation from non-related classes, you also need to prevent unintended access to implementation by subclasses for the same reasons. Again the `private` access modifier keeps things private, but to make internals of the superclass accessible to subclasses the `protected` access modifier is used.
 
-We can summarise the behaviour of the various accessibility modifiers. 
+We can summarise the behavior of the various accessibility modifiers. 
 
 
 | 	                               | public 	 | protected 	 | default (package private) 	 | private |
@@ -338,9 +334,9 @@ We can summarise the behaviour of the various accessibility modifiers.
 | Subclass in different package 	 | Yes 	    | Yes 	       | No 	                        | No      |
 
 ## More on Packages and Imports
-Writing `import` declarations for specific classes or interfaces allows client code to use the class or interface nam without qualification. These are called **single type** import declarations, and they specify the fully qualified name once, so you can use the simple class or interface many times in the Java file. Behind the scenes the compiler is still using fully qualified names, it is just using the import statement to generate the fully qualified name from the simple name. 
+Writing `import` declarations for specific classes or interfaces allows client code to use the class or interface name without qualification. These are called **single type** import declarations, and they specify the fully qualified name once, so you can use the simple class or interface many times in the Java file. Behind the scenes the compiler is still using fully qualified names, it is just using the import statement to generate the fully qualified name from the simple name. 
 
-We can get the compiler to do even more work by telling it to import class or interface names on demand. For example
+We can get the compiler to do even more work by telling it to import class or interface names on demand. For example:
 
 `import java.util.*;`
 
@@ -352,23 +348,23 @@ By sensible use of imports, you gain all the access control benefits of putting 
 
 Most discussions about object orientation talk about **encapsulation**. 
 
-Encapsulation at the class level is the hiding of the implementation (fields, private methods) behind a public application programming interface (API). The internal implementation is not visible outside the class. The state of an object can only read or updated via the operations the public API.   
+Encapsulation at the class level is the hiding of the implementation (private fields, private methods) behind a public application programming interface (API). The internal implementation is not visible outside the class. The state of an object can only read or updated via the operations the public API.   
 
 A good design of a single class has a long-lived public application programming interface. The clients of that API do not need knowledge of or access to the internal fields and private methods, which means that the internal implementation can change providing the API still behaves as the client expects.
 
-In Java, the concept of encapsulation scales up to the package. The public API offered by the package is the set of all public members of all public classes within the package, but the internal implementation of the package is hidden by using package private classes and package private or private members.
+In Java, the concept of encapsulation scales up to the package. The public API offered by the package is the set of all public members and constructors of all public classes within the package, but the internal implementation of the package is hidden by using package private classes and package private or private members.
 
-Encapsulation is one form of **information hiding** - a general principle in software engineering of creating any API (application programming interface) that hides design decisions and reveals as little as possible of the inner workings. Hiding implementation information in general allows us to work with something without having to know about all its internal details, and it should be possible to refactor (change for the better) the implementation without a need for the client code to change. The concept of information hiding (Parnas, 1972) pre-dates object-orientation. Hiding implementation details behind an interface is one of the fundamental ideas of software engineering that helps us cope with complexity and change.  
+Encapsulation is one form of **information hiding** - a general principle in software engineering of creating any API (application programming interface) that hides design decisions and reveals as little as possible of the inner workings. Hiding implementation information in general allows us to work with something without having to know about all its internal details, and it should be possible to change the implementation without a need for the client code to change. Hiding implementation details behind an interface is one of the fundamental ideas of software engineering that helps us cope with complexity and change and the concept of information hiding (Parnas, 1972) pre-dates object-orientation. 
 
 ## Class and Method Naming
 
-Someone who is trying to use your code will want to understand what it does primarily through the class and method names you choose without having to look at the source code. This is why we are advised to use **intention revealing** names (Martin and Feathers 2009 Ch2), which means using class and method names that describe their effect and purpose. Very often we are writing code that models something in the real world, and we should make every effort to align the names in our code with the names of the things in the real world (or at least the real world names provide some good ideas for the names in the code). 
+Someone who is trying to use your code will want to understand what it does primarily through the class and method names you choose without having to look at the source code. This is why we are advised to use **intention revealing** names (Martin and Feathers 2009 Ch2), which means using class and method names that describe their effect and purpose. Very often we are writing code that models something in the real world, and we should make every effort to align the names in our code with the names of the things in the real world (or at least the real-world names provide some good ideas for the names in the code). 
 
 Fields and local variables (variables defined with methods) and variable names in for loops are names internal to the class implementation, and therefore should not be of concern to someone using your class, but they are of concern to anyone reading or modifying your class (including you), so equal care should be taken of private naming as public naming. 
 
-**Magic Numbers** or **Magic Strings** is the term given to constant literals used in code. They are called *magic* because they do not have a clear explanation of their meaning. We have already discussed the Java convention for defining constant values and a naming convention for naming the literal.
+**Magic Numbers** or **Magic Strings** is the term given to literals used in code. They are called *magic* because they do not have a clear explanation of their meaning. We have already discussed the Java convention for defining constant values and a naming convention for naming the literal.
 
-For example, instead of this
+For example, instead of this:
 
 ````Java
 
@@ -397,7 +393,7 @@ for(int iteration = 0; i <MAX_ITERATIONS; iteration++)
 
 Modern IDEs have excellent facilities for renaming. As IDEs have an internal model of the code they will automatically find and change all the usages.
 
-Generally IDEs work on the basis of a right-click on the thing you want to rename and choose rename from the refactoring menu.
+Generally, IDEs work with a right-click on the thing you want to rename and choose rename from the refactoring menu.
 
 For example, see the IntelliJ documentation for the rename refactorings: https://www.jetbrains.com/help/idea/rename-refactorings.html 
 
@@ -414,6 +410,4 @@ For example, see the IntelliJ documentation for the rename refactorings: https:/
 > 
 > ☑ Ensure that any fields with values that should not be changed once set are marked as `final`.
 > 
-> ☑ You can always make a class or member more accessible in the future, but its unlikely you can make something less accessible without breaking your client, so ensure only classes and methods that need to be public are `public` and check for methods that are have no access specifier (and are therefore package private) but only need to be `private` or `protected`.
-
-END
+> ☑ You can always make a class or member more accessible in the future, but it's unlikely you can make something less accessible without breaking your client, so ensure only classes and methods that need to be public are `public` and check for methods that are have no access specifier (and are therefore package private) but only need to be `private` or `protected`.

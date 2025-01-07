@@ -25,15 +25,15 @@ MyProject
       sourcefileN.java
 ```
 
-A key feature of this suggested format is that it keeps the description of the key classes separate from the description of the programme behaviour.
+A key feature of this suggested format is that it keeps the description of the key classes separate from the description of the programme behavior.
 
-The documentation of the key classes first will tell the reader about the main concepts and relationships in the program code. This is documenting the **static structure**, telling the reader the name and purpose of each class or interface and documenting its most important members. To go with the text, we would usually draw the classes and their relationships in **UML Class Diagram**. UML is the **Universal Modelling Language** and is a standard notation set by an independent standards group (Object Management Group 2017).   
+The documentation of the key classes first will tell the reader about the main concepts and relationships in the program code. This is documenting the **static structure**, telling the reader the name and purpose of each class or interface and documenting its most important features. To go with the text, we would usually draw the classes and their relationships in **UML Class Diagram**. UML is the **Universal Modelling Language** and is a standard notation set by an independent standards group (Object Management Group 2017).   
 
-The documentation of the flow of execution tells the reader about the dynamic (changing over time) behaviour of the software. Describing dynamic behaviour of software is hard because of all the possible interactions and decisions, so we advise concentrating on the successful executions of the most common functionality, but documentation may need to cover some important edge cases. Generally we would discuss behaviour in terms of the communications between instances of classes at runtime. To go with the text, we would show the interactions between objects using a **UML Sequence Diagram**. If our software makes use of State Machines, then **UML State Diagrams** might be used.
+The documentation of the flow of execution tells the reader about the dynamic (changing over time) behavior of the software. Describing dynamic behavior of software is hard because of all the possible interactions and decisions, so we advise concentrating on the successful executions of the most common functionality, but documentation may need to cover some important edge cases. Generally we would discuss behavior in terms of the communications between instances of classes at runtime. To go with the text, we would show the interactions between objects using a **UML Sequence Diagram**. If our software makes use of State Machines, then **UML State Diagrams** might be used.
 
 All documentation projects have to balance what is described in the documentation (and must be maintained when the software changes) and what is left to the reader to work out by inspecting the source code or running the software. 
 
-> ⚠ For small projects (such as student labs or assessment tasks), is it practical to document the entire static structure and dynamic behaviour of software, but for larger systems documentation provides a higher level guide to the software with enough information for the reader to be able to navigate the code base (to look at the static structure) and run the software under the debugger (to understand the dynamic behaviour). Detail is found by inspecting or debugging the source code, another reason for using coding conventions and consistent class layout to make the codebase more readable.
+> ⚠ For small projects (such as student labs or assessment tasks), is it practical to document the entire static structure and dynamic behavior of software, but for larger systems documentation provides a higher level guide to the software with enough information for the reader to be able to navigate the code base (to look at the static structure) and run the software under the debugger (to understand the dynamic behavior). Detail is found by inspecting or debugging the source code, another reason for using coding conventions and consistent class layout to make the codebase more readable.
 
 
 ## Markdown
@@ -143,7 +143,9 @@ and this will display mermaid
 ```
 `````
 
-In Java a **Class** has many **Members**. Members can be **Fields**, **Constructors** or **Methods**.
+In Java a **Class** can have many **Members** and at least one **Constructor**. 
+
+Members can be **Fields** or **Methods**.
 
 For example this abstract Java class has a field, a constructor, a concrete instance method, an abstract instance method and a static method. 
 
@@ -202,7 +204,7 @@ someStaticMethod()$
 <<Abstract>> MyClass
 ```
 
-We have also discussed accessibility of members in Java. In Mermaid to describe the accessibility of a class member, optional notation may be placed before that members' name:
+We have also discussed accessibility of members and constructors in Java. In Mermaid to describe the accessibility of a class member or constructor, optional notation may be placed before that feature's name:
 
 ```plain text
 + Public
@@ -222,7 +224,7 @@ class MyClass {
 +someMethod(String paramName1) String
 }
 ```
-> ⚠ Although it is possible to include every member and its accessibility in the diagram it makes the diagram harder to read and maintain. Our recommendation is to show only the most important members (if any) and not include the accessibility indicators. It is usually much more important to explain the role and responsibilities of the class and its relationships to other classes.
+> ⚠ Although it is possible to include every member and constructor and their accessibility in the diagram it makes the diagram harder to read and maintain. Our recommendation is to show only the most important features (if any) and not include the accessibility indicators. It is usually much more important to explain the role and responsibilities of the class and its relationships to other classes.
 
 ### Subclassing
 

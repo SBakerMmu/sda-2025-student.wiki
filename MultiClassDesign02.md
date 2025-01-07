@@ -205,7 +205,7 @@ facade.methoodB();
 ```
 
 ### Stateful and Stateless Façades
-As a Façade is a normal class, it can hold *state* in private fields (instance variables) and use these field to hold information about past calls which modifies the behaviour of future calls.
+As a Façade is a normal class, it can hold *state* in private fields (instance variables) and use these field to hold information about past calls which modifies the behavior of future calls.
 
 In this example the StatefulFacade holds references to long-lived instances of SubSystemClasses which could themselves be stateful.   
 
