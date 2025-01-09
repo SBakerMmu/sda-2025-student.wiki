@@ -1,4 +1,4 @@
-# Java Recap
+# Java recap
 
 A very brief recap of some of the elements of the Java language that are particularly relevant to software design.
 

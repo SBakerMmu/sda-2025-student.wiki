@@ -1,4 +1,4 @@
-# Patterns for Creating Objects
+# Patterns for creating objects
 
 ## New Objects and Constructors
 In Java the standard method for creating an **instance** of a class is by using the new operator. For example:

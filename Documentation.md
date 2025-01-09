@@ -1,4 +1,4 @@
-# Documenting Software Design
+# Documenting software design
 
 There is no single document template or structure for documenting a software design, because of the wide variety of different types of software. However, we have suggested as a minimum that every project has a README.md document, written in **Markdown** and kept under source code control containing the following sections.
 

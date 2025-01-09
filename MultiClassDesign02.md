@@ -1,14 +1,14 @@
-# Design with Multiple Classes - Patterns for the co-ordination of multiple classes 
+# Design with multiple classes - Patterns for the co-ordination of multiple classes 
 
-In any software system you will need to co-ordinate the use of multiple classes, especially if you have followed the **Single Responsibility Principle** and created a number of classes that need to collaborate together to achieve a goal. 
+In any software system you will need to co-ordinate the use of multiple classes.
 
 One way of getting classes to collaborate is for classes take dependencies on other classes and call methods on those classes directly - many classes knowing about many other classes. We have discussed the issues with this above, not the least making it hard to test individual classes. The solution is to create additional classes that take responsibility for communicating between classes. There are a couple of design patterns that will help.
 
-The example continues the idea of putting products into an e-commerce basket, but also applying an automatic discount depending on the total value of the products in the basket. A user can also apply a discount code, and our the requirement is that we grant the highest of the value-based discount or the discount granted by the discount code. In the examples we only have two classes, a `Basket` and a `Discounter` to co-ordinate, but the patterns apply when there are more classes to co-ordinate.
+In this example we are putting products into an e-commerce basket, but also applying an automatic discount depending on the total value of the products in the basket. A user can also apply a discount code, and our requirement is that we grant the highest of the value-based discount or the discount granted by the discount code. In the examples we only have two classes, a `Basket` and a `Discounter` to co-ordinate, but the patterns apply when there are more classes to co-ordinate.
 
 In both cases we want to provide a simple way for the client code to interact that hides the complexity of the interactions between the `Basket` and a `Discounter` making them easier to use. The client code only wants to do two things, add a `Product` to a `Basket` and apply a discount code provided by a user - the mechanics of how baskets and discounts interact should be hidden.
 
-Both patterns use the same common Value Object describing a Product
+Our examples use the a Value Object describing a Product.
 
 ```Java
 class Product {
@@ -34,7 +34,7 @@ class Product {
 
 The name **Facade** comes from the front of a building which presents a pleasing view and hiding the complex internal structure (the walls and floors) behind it. The Facade pattern does the same for software, a **Facade** provides a pleasing, high-level API that hides the complexities of an underlying set of classes, exposing only what's necessary for the client code.
 
-In this example, we start with the two classes that we are going to put behind the Facade. The `Basket` class holds a list of product and provides a sum of values less a discount. It is very simple and testable as it is not coupled to any particular way of determining the discount.
+In this example, we start with the two classes that we are going to put behind the Facade. The `Basket` class holds a list of products and provides a sum of product values less a discount. It is very simple and testable as it is not coupled to any particular way of determining the discount.
 
 ```Java
 class Basket{
@@ -64,7 +64,7 @@ class Basket{
     }
 }
 ```
-The `Discounter` class set the highest of a 20% discount if the total value is > 100 and the value from a discount code.  It doesn't know anything about the `Basket`. 
+The `Discounter` class set the highest of a 20% discount (if the total value is > 100) or a discount set by a discount code.  `Discounter` doesn't know anything about the `Basket`. 
 
 ```Java
 class Discounter  {
@@ -154,14 +154,11 @@ The Facade has a limited API that is specific to the needs of the client code. B
 - It hides the names and APIs of the classes performing the work - it is significantly easier for the client code to deal with the Facade than with the **Basket** and **Discounter** classes.    
 - We could replace the **Basket** and **Discounter** classes with something else and the client code would not need to change.
 
-Facades are one of the simplest and natural patterns for programmers.  
+> ⚠ If the underlying classes are public, it is easy for a client to ignore your Facade and work directly with the underlying classes. This is fine if the intention of the Facade is to provide a simplified way of achieving a common goal, with the intention that the client should use the underlying classes for more uncommon or complex case, but less so if the intention is to hide implementation details, so visibility is important. 
 
-> ⚠ If the underlying classes are public it is easy for a client to ignore your Facade and work directly with the underlying classes. This is fine if the intention of the Facade is to provide a simplified way of achieving a common goal, with the intention that the client should use the underlying classes for more uncommon or complex case, but less so if the intention is to hide implementation details, so visibility is important 
+> ⚠ Beware creating Facades that have more than one use case - it is tempting to add more and more functionality to the Facade API, but the objective of the Facade pattern is to simplify things for the client, and a complex Facade API that covers many use cases re-introduces complexity and is likely to be an Single Responsibility Principle (SRP) violation as well.
 
-> ⚠ Beware creating Facades that have more than one use case - it is tempting to add more and more functionality to the Facade API, but the objective of the Facade pattern is to simplify things for the client, and a complex Facade API that covers many use cases re-introduces complexity, and is likely to be an SRP violation as well.
-
-
-The general form of the Facade pattern
+The general form of the Facade pattern:
 
 ```Java
 
@@ -205,9 +202,9 @@ facade.methoodB();
 ```
 
 ### Stateful and Stateless Façades
-As a Façade is a normal class, it can hold *state* in private fields (instance variables) and use these field to hold information about past calls which modifies the behavior of future calls.
+As a Façade is a normal class, it can hold *state* in private fields (instance variables) and use these fields to hold information about past calls which modifies the behavior of future calls.
 
-In this example the StatefulFacade holds references to long-lived instances of SubSystemClasses which could themselves be stateful.   
+In this example the StatefulFacade holds references to long-lived instances of SubSystemClasses which could themselves be stateful. In this case the client may have to retain a reference to the facade and call its methods in a specific order. 
 
 ```Java
 final class StatefulFacade {
@@ -228,7 +225,7 @@ final class StatefulFacade {
 }
 ```
 
-A stateless Façade on the retains no information about or from past calls. It has no knowledge of history, so can be used anywhere at any time. A stateless Façade may have fields (instance variables) but those fields themselves must be immutable or stateless. 
+With a Stateless façade a client does not have to retain a reference to the facade, and can call any method in any order.  
 
 ```Java
 
@@ -249,12 +246,14 @@ final class StatelessFacade {
     }
 }
 ```
+> ⚠ A stateless Façade may have fields (instance variables) but those fields themselves must be immutable or stateless.
+
 ### Services
 A common term in software architecture is **service**.
 
-The UML defines a **service** as a stateless, functional component (Object Management Group 2017 22.3 Standard Stereotypes). A component is defined as a modular, replaceable part of a system.
+UML defines a **service** as a stateless, functional component (a modular, replaceable part of a system) (Object Management Group 2017 22.3).
 
-A service might provide a technical service (such as sending an Email) or a service that implements part of a business domain (such as an Ordering service, or a Product Search service in an e-commerce example). 
+A service might provide a service such as sending an Email or a service that implements part of a business domain such as an Ordering service, or a Product Search service. 
 
 A stateless Façade is a common way to implement a service API.  
 
@@ -288,31 +287,29 @@ final class ServiceFacade implements Service {
     }
 }
 ```
-The stateless Facade pattern (Service) is often used as a proxy to a networked service (i.e. a component running in a different process or computer) to the client code. 
+The stateless Facade pattern (Service) is often used as a proxy to a networked service (i.e., a component running in a different process or computer) to the client code.
 
-Where services implement part of a business domain, and are run in different processes to the client, then they may be referred to as **Microservices** meaning small, discrete, independently deployable services that when combined provide a whole business system.
+A **Microservice** architecture is an architecture where separate services implement different parts of a business domain and are run remotely from the client (commonly in Docker style containers).  **Microservices** means small, discrete, independently deployable services that when combined provide a whole business system.
 
-> ⚠ There is very little difference between how the **Service** pattern and the **Strategy** pattern are implemented and used. Services are usually much bigger in functionality (they are components) whereas Strategies are typically smaller algorithms. The concrete implementation of a Service to be used tends to be selected once when the application starts and not changed for the lifetime of the program, whereas the point of strategies is they encapsulate different algorithms, and the program logic is constantly choosing at runtime (perhaps based on user input) which concrete strategy to use for a given situation.   
-
+> ⚠ There is little difference between how the **Service** pattern and the **Strategy** pattern are implemented and used. Services are usually much bigger in functionality (they are components) whereas Strategies are typically smaller algorithms. The concrete implementation of a Service is typically selected once when the application starts and not changed for the application lifetime, whereas the point of strategies is they encapsulate different algorithms, and the client code is constantly choosing at runtime (perhaps based on user input) which concrete strategy to use for a given situation.   
 
 ## Controllers
 
-Another special case of a stateless Façade handing user input and application flow in a Controller in an MVC (Model-View-Controller) architecture. 
+Another special case of a stateless Façade handing user input and application flow is the **Controller** in an MVC (Model-View-Controller) pattern - a common architecture in HTTP Web Services and GUI Frameworks.
 
-MVC is a common architecture in HTTP Web Services and GUI Frameworks.
+The Controller in MVC:
 
-The Controller in MVC
 - Receives requests from the user interface 
 - Interacts with the **Model** (data and business logic) to retrieve or manipulate data.
 - Selects the appropriate **View** to present the results to the user.
 
-The Controller has a limited API that is specific to the needs of the client code. Behind the Controller Facade lies the actual classes and interactions that do the work.
+The Controller has a limited API that is specific to the needs of the client code. Behind the Controller are the actual classes and interactions that do the work.
 
 ## The Mediator Pattern
 
-The job of the **Mediator** pattern is also to provide communication between classes. Unlike the **Facade** pattern, client code talks directly to individual classes (so they need to be public), but the **Mediator** handles the communication between classes "behind the scenes". The **Mediator** pattern is similar to the **Observer** pattern in that the mediated classes tell the Mediator about events that happened, and the **Mediator** decides what to do with that event.
+The job of the **Mediator** pattern is also to provide communication between classes. Unlike the **Facade** pattern, client code talks directly to individual classes (so they need to be public), but the **Mediator** manages the communication between classes "behind the scenes". 
 
-In this example, we start with the two classes that we are going to connect to the Mediator. As in the previous example The `Basket` class holds a list of products and provides a sum of values less a discount. The `Discounter` class set the highest discount. 
+In this example, we start with the two classes that we are going to connect to the Mediator. As in the previous example, The `Basket` class holds a list of products and provides a sum of values less a discount. The `Discounter` class set the highest discount. 
 
 First we need two interfaces. Colleague and Mediator 
 
@@ -324,7 +321,7 @@ interface Mediator {
     void onChanged(Colleague colleague);
 }
 ```
-Both `Basket` and `Discounter` classes implement a `Colleague` interface, and have a reference to the `Mediator interface`. Both classes notify the Mediator interface when something changes using the `onChanged` method. The analogy is of colleagues in an office both reporting to a manager (the Mediator) who listens to one colleague and issues instructions to the other(s).
+Both `Basket` and `Discounter` classes implement a `Colleague` interface and have a reference to the `Mediator interface`. Both classes notify the Mediator interface when something changes using the `onChanged` method. The analogy is of colleagues in an office both reporting to a manager (the Mediator) who listens to one colleague and issues instructions to the other(s).
 
 ```Java
 
@@ -405,7 +402,7 @@ class Discounter implements Colleague {
 }
 ```
 
-Finally, we create a concrete implementation of the `Mediator interface`, in this example called `PricingMediator`. The `PricingMediator` is given references to the concrete `Basket` and `Discounter` classes via the `registerColleagues` method, and uses reference equality (the `==` statement) to determine which object called the `onChanged` method.  
+Finally, we create a concrete implementation of the `Mediator interface`, in this example the class is `PricingMediator`. The `PricingMediator` holds references to the concrete `Basket` and `Discounter` classes via the `registerColleagues` method, and uses reference equality (the `==` statement) to determine which object called the `onChanged` method.  
 
 ```Java
 
@@ -460,17 +457,15 @@ Using Mediator: Current price with discount: 240.0
 Using Mediator: Current price with discount: 150.0
 ```
 
-Unlike the Facade pattern, the Mediator pattern doesn't hide the existence of `Basket` and `Discounter` classes from the client, but the Mediator still encapsulates and hides the communication between the classes from the client code. 
+Unlike the Facade pattern, the Mediator pattern does not hide the existence of `Basket` and `Discounter` classes from the client, but the Mediator encapsulates and hides the communication between the classes from the client code. 
 
-The colleague classes (in this case `Basket` and `Discounter`) have to have awareness of the Mediator, unlike the Facade pattern where `Basket` and `Discounter` had no knowledge of the Facade.   
+The colleague classes (in this case `Basket` and `Discounter`) are aware of the Mediator, unlike the Facade pattern where `Basket` and `Discounter` had no knowledge of the Facade.   
 
 The `PricingMediator` class in this example has a single `onChanged` method that will grow and become more complex if more colleagues are added, whereas a Facade may have multiple public methods each with a subset of the communication code.
 
-A real implementation would need to handle the circular references between Mediator and Colleagues. 
+### The general form of the Mediator pattern.
 
-A general form of the Mediator pattern.
-
-Start with two interfaces. In this example the colleagues send String messages, the Mediator decided who gets the message.
+Start with two interfaces. In this example the colleagues send String messages, the Mediator decides who gets the message.
 
 ```Java
 interface Mediator {
@@ -480,7 +475,7 @@ interface Mediator {
 interface Colleague {
 }
 ```
-We now write ConcreteColleagues classes 
+The ConcreteColleagues classes. 
 
 ```Java
 class ConcreteColleague1 implements Colleague {
@@ -560,5 +555,3 @@ colleague2.send("Hello from 2");
 ConcreteColleague2 notified Hello from 1
 ConcreteColleague1 notified Hello from 2
 ```
-END
-

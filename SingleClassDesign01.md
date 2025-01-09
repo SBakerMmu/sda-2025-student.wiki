@@ -1,4 +1,4 @@
-# Design of a Single Class - Access Control
+# Design of a single class - Access control
 
 In Java and other OO languages we write software in classes. Identifying appropriate classes is a big part of object-oriented design, but first we will work on the structure of a single class using the language features available in Java.
 

@@ -1,4 +1,4 @@
-# More Ways of Handling Variation
+# More ways of handling variation
 
 In the previous chapter we gave general guidance to use inheritance to handle variation in structure (for example additional fields) rather than variation in behavior (which is best done using a Strategy). However sometimes we need to handle variations in structure *and* behavior.
 

@@ -1,4 +1,4 @@
-#  Design of a Single Class - Replacing Primitives with Value Objects
+#  Design of a single class - Replacing primitives with Value Objects
 
 In all the examples we have seen we have used **primitive types** (doubles and integers for example) and Strings to hold values. It is much better to work with dedicated classes that represent the values in your software design. Although it is a bit more work to start with, every time you use an instance of your class rather than a primitive, you will see a benefit.
 
@@ -52,11 +52,11 @@ class FullPrice {
 ```
 Note that the class is **immutable** meaning that the data inside cannot be changed once created, so that they behave like primitive values (which also cannot be changed). To do this we declare all the fields as being `final` so that they can only be initialized in the constructor and never changed. 
 
+Classes that replace the use of primitive and String values are called **Value Objects**. This isn't a term you will find in the Java specification; it just means that we have created a type that is intended to replace the use of a primitive type such as int or double, or a Jave String or date class. By using Value Objects we get the benefit of type safety
+
 We can put all the pre-condition, post-condition and class invariant checking code in one place, guaranteeing that when we create an instance of the FullPrice class, it will be valid. As these objects are immutable, once created, they always remain valid. Clients can then just use instance without having to do further checking, because of the guarantees we have built into the class.  
 
-Classes that replace the use of primitive and String values are called **Value Objects**. This isn't a term you will find in the Java specification; it just means that we have created a type that is intended to replace the use of a primitive type. 
-
-Two instances of a Value Object are equal when the values of their instance variables are equal - in other words they have content equality. Value Object are classes that represent small things such as values or measures and provide a single place to put all their creation and usage logic.
+Because they represent values, two instances of a Value Object are equal when the values of their instance variables are equal - in other words they have content equality. Value Object are classes that represent small things such as values or measures and provide a single place to put all their creation and usage logic.
 
 Value Object is a **Design Pattern**. Design patterns are solutions for common problems that arise during software design and development. Design patterns are like recipes you follow to write code to solve a small, well-defined aspects of a larger software problem.
 
@@ -69,8 +69,6 @@ Value Object is a **Design Pattern**. Design patterns are solutions for common p
 - Value Object implement override the toString() method.
 - We frequently create static final instances for common values. This means we don't have to create new physical instances for common values, which can be an issue in large systems. Because the Value Object is immutable, there is no problem providing a static instance.
 - Being immutable, value objects are simpler to use and reason about since they can’t change state after creation. They are also inherently thread-safe, because multiple threads can use them simultaneously without risk of their state being changed.
-
-
 
 A template for a ValueObject.
 

@@ -1,4 +1,4 @@
-# Handling Variation using a Strategy and the Open/Closed Principle
+# Handling Variation using a Strategy and the Open/Closed Principle (OCP)
 
 In our Product example we obtained a selling price by using a pair of polymorphic classes (FullPrice or DiscountedPrice). It allowed the Product class to vary its behavior(determining what is the selling price) depending on if we were working with either a FullPrice or DiscountedPrice.
 

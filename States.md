@@ -1,8 +1,8 @@
-# Managing State
+# Managing state
 
-Earlier on we defined an object's **state* as being the value(s) of its instance variables at a point in time. It is your responsibility as a developer to ensure that on the completion of every operation, the object's state is valid.
+Previously we defined the **state* of an object as being the value(s) of its instance variables at a point in time. It is your responsibility as a developer to ensure that on the completion of every operation, the object's state is valid. A common requirement in software design is to represent things that have a lifecycle, and for an object's state to vary over time. We therefore also need to be sure that the state of the object represents where it is in the lifecycle, and that an change in state is leg  
 
-A common requirement in software design is to represent things that have a lifecycle, and for an object's state to vary over time. It is a very useful design technique to model the sequence of states as a **State Machine**.    
+It is a very useful design technique to model the sequence of states as a **State Machine**.    
 
 For example, as a consumer of Ecommerce, you experience the lifecycle of an Ecommerce order through a couple of emails - an order confirmation email when the order is placed and then another email when the order is dispatched.  However, an order has a more complex lifecycle than this.
 
@@ -14,13 +14,13 @@ Order confirmation emails typically state the order number and list the item(s) 
 | Order Details (Item, Quantity, Line Price and Total)                                                                                |
 | Terms and Conditions                                                                                                                |
 
-The Terms and Conditions section usually has something like, "Please note that your order is not finally confirmed until we have sent you a dispatch confirmation". This is because the retailer may need to cancel or change the order. Cancellation reasons include having insufficient stock or discovering problems with the payment. Hence, although we have called it an order confirmation email, it is actually just an order receipt.
+The Terms and Conditions section usually has something like, "Please note that your order is not finally confirmed until we have sent you a dispatch confirmation". This is because the retailer may need to cancel or change the order. Cancellation reasons include having insufficient stock or discovering problems with the payment. Hence, although we have called it an order confirmation email, it is actually an order acknowledgement.
 
-When an order is received, the warehouse team needs to **Pick** the order. **Picking** requires **Pickers** to walk around the warehouse locating and collecting the ordered items. Usually Pickers have some form of barcode scanner which scans the EAN13 or other barcode on the product to confirm that the product they have picked is the one on the order. The Picked order is then sent to a **Packing** station for wrapping, boxing and labelling with the customer delivery address. Packed orders are then collected together to be collected up by a courier or delivery company. At the point the order leaves the warehouse, it is **dispatched**.
+When an order is received, the warehouse team needs to **pick** the order. **Picking** requires **pickers** to walk around the warehouse locating and collecting the ordered items. Usually, pickers have some form of barcode scanner which scans the EAN13 or other barcode on the product to confirm that the product they have picked is the one on the order. The picked order is then sent to a **packing** station for wrapping, boxing and labelling with the customer delivery address. Packed orders are then collected by a courier or delivery company. At the point the order leaves the warehouse, it is **dispatched**.
 
 > ⚠ If a warehouse sends out orders directly to customers, then it may be called a Distribution Centre or Fulfilment Centre, but we will use the term warehouse for this example.
 
-Dispatch Confirmation emails are send when the order leaves the warehouse, and typically include details of the courier and details of how to return the order.
+Dispatch confirmation emails are sent when the order leaves the warehouse. The email typically include details of the courier and details of how to return the order.
 
 | Order Number NNNNNNNN                                     |
 |-----------------------------------------------------------|
@@ -30,7 +30,7 @@ Dispatch Confirmation emails are send when the order leaves the warehouse, and t
 | Returns information.                                      |
 
 
-An ecommerce order has a lifecycle. The order has different **States** as it could take through the lifecycle. As a very simplified example the states of an Ecommerce order are:
+An ecommerce order goes through has a lifecycle. The order has different **states** as it could take through the lifecycle. As a very simplified example the states of an Ecommerce order are:
 
 - Received - order captured in the database.
 - Paid - payment has been confirmed.

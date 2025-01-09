@@ -1,4 +1,4 @@
-# Design of a Single Class - Contracts
+# Design of a single class - Contracts
 
 ## Operations (Commands and Queries)
 

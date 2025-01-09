@@ -1,4 +1,4 @@
-# Software Design and OODA Loops
+# Software design and OODA loops
 
 We used the word **design** in the module title, but this is short digression on a process for 'doing' design.
 
