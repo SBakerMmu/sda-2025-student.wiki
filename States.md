@@ -1,8 +1,10 @@
 # Managing state
 
-Previously we defined the **state* of an object as being the value(s) of its instance variables at a point in time. It is your responsibility as a developer to ensure that on the completion of every operation, the object's state is valid. A common requirement in software design is to represent things that have a lifecycle, and for an object's state to vary over time. We therefore also need to be sure that the state of the object represents where it is in the lifecycle, and that an change in state is leg  
+Previously we defined the **state* of an object as being the value(s) of its instance variables at a point in time. It is your responsibility as a developer to ensure that on the completion of every operation, the object's state is valid. 
 
-It is a very useful design technique to model the sequence of states as a **State Machine**.    
+A common requirement in software design is to represent things that have a lifecycle, and for an object's state to vary over time. We also need to be sure that the state of the object represents where it is in the lifecycle, and that any change from one state to another is legal.  
+
+It is a very useful design technique to model the sequence of states as a **State Machine**.
 
 For example, as a consumer of Ecommerce, you experience the lifecycle of an Ecommerce order through a couple of emails - an order confirmation email when the order is placed and then another email when the order is dispatched.  However, an order has a more complex lifecycle than this.
 
@@ -30,7 +32,7 @@ Dispatch confirmation emails are sent when the order leaves the warehouse. The e
 | Returns information.                                      |
 
 
-An ecommerce order goes through has a lifecycle. The order has different **states** as it could take through the lifecycle. As a very simplified example the states of an Ecommerce order are:
+An ecommerce order goes through has a lifecycle. The order has different **states** as it can take through the lifecycle. As a very simplified example the states of an Ecommerce order are:
 
 - Received - order captured in the database.
 - Paid - payment has been confirmed.
@@ -40,22 +42,22 @@ An ecommerce order goes through has a lifecycle. The order has different **state
 - Cancelled - the order is cancelled because of a problem with payment, item out of stock, item damaged or similar. 
 - Returned - A previously dispatched order has been returned to the Warehouse by the customer.
 
-The process of leaving one State and arriving at another is called a **State Transition**, so the change in State from Picked to Packed is a transition. There is obviously some rules about which transitions are legal - you cannot transition directly from Received to Packed for example, but it is legal to transition to the one of the Cancelled state directly from the Received state. 
+The process of leaving one State and arriving at another is called a **State Transition**, so the change in State from Picked to Packed is a transition. There are rules about which transitions are legal - you cannot transition directly from Received to Packed for example, but it is legal to transition to the one of the Cancelled state directly from the Received state. 
 
-We can use a **State Machine** as a model to design and represent things that exhibit distinct states, transitions between those states, and actions triggered by those transitions. In real world, the combination of the number of states, the rules around which state transitions are legal, and what happens when we transition between states gets very complicated, so using State Machines is a great way to manage the complexity and ensure that all the code lives in one place (DRY and SRP principles). 
+We can use a **state machine** as a model to design and represent things that exhibit distinct states, transitions between those states, and actions triggered by those transitions. In real world, the combination of the number of states, the rules around which state transitions are legal, and what happens when we transition between states gets very complicated, so using State Machines is a great way to manage the complexity and ensure that all the code lives in one place (DRY and SRP principles). 
 
-## Modelling the Order Process using a State Transition Table
+## Modelling the order process using a state transition table
 
-One way of modelling our order process is using a State Transition Table. There are lots of ways of organising the table, but the basic concept is that it shows the current state, an event that triggers a transition, the next (or target) state and any actions taken because of the transition from the current state to the next state.
+One way of modelling our order process is using a **state transition table**. There are different ways of organising a state transition table, but the basic concept is that it shows the current state, an event that triggers a transition, the next (or target) state and any actions taken because of the transition from the current state to the next state.
 
-Our order starts in the Received state. Possible triggers to change state are a payment confirmation (say from the credit card provider) or a customer cancellation (the customer declined to pay or was unable to pay). If payment is confirmed the Order goes into the Paid state, and the transition from Received to Paid results in sending an order confirmation email (an action taken because of the transition). If the customer cancels the payment then the next state is Cancelled, and that is the last state for this particular order.  
+Our order starts in the Received state. Possible triggers to change state are a payment confirmation (say from the credit card provider) or a customer cancellation (the customer declined to pay or was unable to pay). If payment is confirmed the Order goes into the Paid state, and the transition from Received to Paid results in sending an order confirmation email (an action taken because of the transition). If the customer cancels the payment, then the next state is Cancelled, and that is the terminal state for that particular order.  
 
 | Current State | Trigger            | Next State | Action                                        |
 |---------------|--------------------|------------|-----------------------------------------------|
 | Received      | Payment Confirmed  | Paid       | Send Order Confirmation Email                 |
 | Received      | Customer Cancelled | Cancelled  | Send Customer Cancellation Confirmation Email |
 
-Once in the Paid state the Order can be picked. Here we have a trigger event that occurs whenever we pick an item, but we don't want to transition to the Picked State until all the Items are picked. For example if there were 3 items on the order, we don't want to enter the Picked state until we have had 3 Item Pick events. We model this using a **Guard Condition**, which is a condition that is evaluated each time the event is received. The transition to the next state is only allowed when the Guard Condition is true. In this example we can receive more than one Item Picked event, but we cannot transition to the Picked State until all items are picked (the Guard Condition is shown in square brackets []). We ignore Item Picked events if not all the items are picked.
+Once in the Paid state the Order can be picked. Here we have a trigger event that occurs whenever we pick an item, but we don't want to transition to the Picked State until all the Items are picked. For example, if there were 3 items on the order, we don't want to enter the Picked state until we have had 3 Item Pick events. We model this using a **Guard Condition**, which is a condition that is evaluated each time the event is received. The transition to the next state is only allowed when the Guard Condition is true. In this example we can receive more than one Item Picked event, but we cannot transition to the Picked State until all items are picked (the Guard Condition is shown in square brackets []). We stay in the same state until all the items are picked.
 
 We can still allow the customer to cancel the order at this stage, but the Warehouse staff can also cancel it. No retailer likes to cancel an order, but if it turns out there is insufficient stock, or it is damaged in some way, they may have to.  
 
@@ -66,36 +68,36 @@ We can still allow the customer to cancel the order at this stage, but the Wareh
 | Paid          | Customer Cancelled                 | Cancelled  | Send Customer Cancellation Confirmation Email, Refund Payment |
 | Paid          | Warehouse Cancelled                | Cancelled  | Send Apology Email, Refund Payment                            |
 
-Although these two kinds of cancellations both result in the order being in the Cancelled state, they result in  different activities. If the customer cancels the order, we want to send them a simple confirmation email, but if the warehouse has to cancel the order, we need to send a different email with an apology. We can use the combination of Current State, Event and Next State to determine what action(s) we want to perform.
+Although both kinds of cancellations result in the order being in the Cancelled state, they result in  different activities. If the customer cancels the order, we want to send them a simple confirmation email, but if the warehouse cancels the order, we need to send a different email with an apology. We can use the combination of Current State, Event and Next State to determine what action(s) we want to perform.
 
-The next transition happens when the Order is Packed. Again the Warehouse could have to cancel the order (perhaps the packer discovers the goods are damaged), again we need to send an apology email.
+The next transition happens when the Order is Packed. Again, the Warehouse could have to cancel the order (perhaps the packer discovers the goods are damaged), again we need to send an apology email.
 
 | Current State | Trigger             | Next State | Action                             |
 |---------------|---------------------|------------|------------------------------------|
 | Picked        | Packing Complete    | Packed     | Notify Courier                     |
 | Picked        | Warehouse Cancelled | Cancelled  | Send Apology Email, Refund Payment |
 
-The final state transition occurs when we hand the packed order over to the Courier or Parcel Delivery company. We are not going to cancel the order now, so this is the only transition.
+The final state transition occurs when we hand the packed order over to the courier or parcel delivery company. We are not going to cancel the order now, so this is the only transition.
 
 | Current State | Trigger        | Next State | Action                           |
 |---------------|----------------|------------|----------------------------------|
 | Packed        | Courier Pickup | Dispatched | Send Dispatch Confirmation Email |
 
-That should be the end of the process, except we also need to manage customer returns, so the order transitions from Dispatched to Returned, triggering another customer email. 
+We also need to manage customer returns. If the customer returns the order, the order transitions from Dispatched to Returned, triggering another customer email. 
 
 | Current State | Trigger         | Next State | Action                                         |
 |---------------|-----------------|------------|------------------------------------------------|
 | Dispatched    | Customer Return | Returned   | Send Return Confirmation Email, Refund Payment |
 
-This is an example set of states and transitions between states, and we have ignored much of the actual complexity of real shipping (dispatching part orders, returning some items), but should show how we can use state transition tables to model complex scenarios using a set of States and a set of Events. The State Transition Table shows what happens when an event arrives and the state machine is in a particular state. 
+This is an example set of states and transitions which ignores much of the actual complexity of real shipping (dispatching part orders, returning some items), but shows how we can use state transition tables to model complex scenarios using a set of states and a set of events. The State Transition Table shows what happens when an event arrives and the state machine is in a particular state. 
 
-Returned and Cancelled are the **Terminal States**, in both cases there can be no further transitions from either of these states, and all events received in those states are either ignored or treated as an error.
+Returned and Cancelled are the **terminal states**, in both cases there can be no further transitions from either of these states, and all events received in those states are either ignored or treated as an error.
 
-> ⚠ In real world implementations, there is often a requirement to undo legitimate user mistakes, so often **Terminal States** do accept an Undo event and a transition out of the state, but this is only to correct user error rather than being part of a business process. 
+> ⚠ In real world implementations, there is often a requirement to undo legitimate user mistakes, so often **terminal states** do accept an Undo event and a transition out of the state, but this is only to correct user error rather than being part of a business process. 
 
 ## Coding a Simple State Machine
 
-This a very simple example of a state machine with 3 states (Red, Blue and Green) and one event (Forward). The requirement is for the States to cycle Red, Blue, Green, Red etc. everytime it receives a Forward event 
+This a very simple example of a state machine with 3 states (Red, Blue and Green) and one event (Forward). The requirement is for the states to cycle Red, Blue, Green, Red etc. when the machine receives a `Forward` event 
 
 | Current State | Event   | Next State | Action                |
 |---------------|---------|------------|-----------------------|
@@ -104,7 +106,7 @@ This a very simple example of a state machine with 3 states (Red, Blue and Green
 | Green         | Forward | Red        | Print "Green -> Ref"  |
 
 
-Start with an Enum of all the States 
+Start with an Enum of all the States. 
 
 ```Java
 enum State {
@@ -173,7 +175,7 @@ stateDiagram
 ```
 The boxes represent the individual States, the arrows are the transitions between the **Source** State and the **Target** State and the label on the transition is the name of the Event that triggered the transition.
 
-The solid filled dot is called the **Initial State** and indicates the start of the State Machine, and shows the path the first 'real' state, and shows the state machine is initially in the Red state.
+The solid filled dot is called the **Initial State** and indicates the start of the State Machine and shows the path the first 'real' state, and shows the state machine is initially in the Red state.
 
 Now add another event called reverse that transitions the states in the reverse order
 
@@ -270,7 +272,7 @@ multipleEventStateMachine.reverse();
 // reverse Blue -> Red
 ```
 
-The problem with writing State Machine code in this procedural way is that you get a combinatorial explosion between the events and the states - there will be switch statement for each event, and each switch statement will need as many branches as there are States. Adding a new Event requires adding a new switch statements, adding a new State requires extending every switch statement by adding a new branch. The same issues apply if you replace switch with if. You should recognise that long conditional statements are not a good solution for extensibility or maintainability
+The problem with writing state machine code in this procedural way is that there is a combinatorial explosion between the events and the states - there will be switch statement for each event, and each switch statement will need as many branches as there are states. Adding a new event requires adding a new switch statements, adding a new state requires extending every switch statement by adding a new branch. The same issues apply if you replace switch with if. You should recognise that long conditional statements are not a good solution for extensibility or maintainability
 
 A better way of coding this is to use the **State Pattern**. The State pattern creates a specific class for each State. Each State class can then be varied independently to handle the requirements of each state.
 
@@ -287,7 +289,8 @@ interface Context {
     void changeState(State nextState);
 }
 ```
-Each State gets its own class, which implements the State interface. Each event has its own method, which calls the `changeState` method of the Context interface if a state change is required.
+Each State is represented by a class which implements the State interface. Each event has its own method on the interface.
+
 Note the override of the Java Object.toString() method, which is used to provide the name of a State.
 
 ```Java
@@ -404,10 +407,10 @@ multipleEventStateMachine.reverse();
 // reverse Green -> Blue
 // reverse Blue -> Red
 ```
-Adding a new State involves the creation of an entirely new class, adding a new Event requires adding one additional method to each class. Each state class is also now independently testable.
+Adding a new State involves the creation of an entirely new class, adding a new Event requires adding one additional method to each class. Each state class is independently testable.
 
 ## Extended State Machines 
-An extended state machine (ESM) is an extension of a basic state machine, adding the ability to store and manipulate data by adding data variables. A traditional state machine represents everything as states, whereas an ESM can use a mixture of states and data to simplify design and handle complex system behavior more effectively.
+An extended state machine (ESM) is an extension of a basic state machine, adding the ability to store and manipulate data by adding data variables. A traditional state machine represents everything as states, whereas an ESM can use a mixture of states and data to simplify design and manage complex system behavior more effectively.
 
 For example, take a state machine that represents a countdown timer that counts down from 3. The tick causes a transition between states until it reaches the triggered state, where any subsequent tick events are ignored (we remain in the triggered state). A reset event restarts the process.
 
@@ -423,7 +426,7 @@ stateDiagram-v2
 ```
 This is inconvenient because we have to create States for each step in the countdown. If we needed to count 1000 ticks then would need 1000 states.
 
-It is much easier and more flexible to model this two with two states (Countdown and Triggered) and hold the number as a variable (count).
+It is much easier and more flexible to model this with two states (Countdown and Triggered) and hold the number as a variable (count).
 
 ```mermaid
 stateDiagram-v2
@@ -436,7 +439,7 @@ stateDiagram-v2
 ```
 Here we are using actions and guard conditions. The guard condition says that we can only make the transition from Countdown to Triggered when `count == 0`; 
 
-The notation is 
+The notation is:
 ```mermaid
 stateDiagram
 direction LR
@@ -444,11 +447,11 @@ Source --> Target:e[g]/A
 ```
 You read this as:
 
-- There is a transition from Source State to Target State
-- The event `e` triggers the transition
+- The event `e` triggers the transition.
 - The optional boolean guard condition `g` is evaluated when the event `e` occurs. If the guard condition evaluates true then the transition can happen, if false the transition is blocked. Guard conditions can use any data available to it to make the decision.
-- Action or Actions `A` are the effect of the transition. If the transition was blocked by a guard condition then there is no effect. 
-
+- Action or Actions `A` are the effect of the transition. If the transition was blocked by a guard condition then there is no effect.
+- There is a transition from Source State to Target State.
+ 
 This implementation uses an `int count` variable in the Countdown State class.
 
 ```Java
@@ -562,7 +565,7 @@ ESMs use a combination of states, data variables and guard conditions.
 > 
 > ☑ Using State Transition Tables and State Machine diagrams are a great way of capturing and understanding requirements that directly translate to the State pattern code. Some open-source libraries that provide a configurable framework for State Machines using code that looks like an entry in a State Transition Table.
 
-## The General State Pattern
+## The general State pattern
 
 ```mermaid
 classDiagram
@@ -641,7 +644,7 @@ class ConcreteContext implements Context {
 
 ## The Ecommerce Example
 
-An implementation of the Ecommerce example. This uses an abstract super class and for all the States classes to implement common functionality for all the states. We have generally advised against using class inheritance, but here is makes sense the concrete States are genuine subclasses.
+This is an implementation of the Ecommerce example. This uses an abstract super class and for all the States classes to implement common functionality for all the states. We have generally advised against using class inheritance, but here is makes sense the concrete States are genuine subclasses.
 
 The example uses the Java inner (nested) class feature. Nested classes have direct access to the members (fields and methods) of the outer class, even if they are private.
 
@@ -938,5 +941,3 @@ System.out.printf("%s%n", order.getCurrentState());
 // Email: Your return of order number 10001234 has been received.
 // 10001234 Returned
 ```
-
-END
