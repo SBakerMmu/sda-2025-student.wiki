@@ -178,16 +178,17 @@ This make our product id an ideal candidate for a Value Object because it is muc
 We start by making a class representing the 6-digit company prefix
 
 ``` Java
+import java.util.Objects;
+
 public final class CompanyPrefix {
-    static final int LENGTH = 6;
+    public static final int LENGTH = 6;
     private static final int MIN = 100000; //there is a rule about GS1 Company Prefixes being > 100000
     private static final int MAX = 999999;
     private final int value;
 
 
     public CompanyPrefix(int value) throws InvalidNumberRangeException {
-        if(value < MIN || value > MAX)
-        {
+        if (value < MIN || value > MAX) {
             throw new InvalidNumberRangeException(value, MIN, MAX);
         }
         this.value = value;
@@ -215,8 +216,7 @@ public final class CompanyPrefix {
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         //pad out with 0s when converting to string
         return String.format("%06d", value);
     }
@@ -229,14 +229,13 @@ and other representing the Item Reference
 
 public final class ItemReference {
 
-    static final int LENGTH = 6;
+    public static final int LENGTH = 6;
     private static final int MIN = 1;
     private static final int MAX = 999999;
     private final int value;
 
     public ItemReference(int value) throws InvalidNumberRangeException {
-        if(value < MIN || value > MAX)
-        {
+        if (value < MIN || value > MAX) {
             throw new InvalidNumberRangeException(value, MIN, MAX);
         }
         this.value = value;
@@ -264,8 +263,7 @@ public final class ItemReference {
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         //pad out with 0s when converting to string
         return String.format("%06d", value);
     }
@@ -279,11 +277,18 @@ Overloads of `equals` and `toString` are particularly relevant. We can also incl
 import java.util.Objects;
 
 public final class GTIN13 {
-    private static final int LENGTH = CompanyPrefix.LENGTH + ItemReference.LENGTH + 1;
+    public static final int LENGTH = CompanyPrefix.LENGTH + ItemReference.LENGTH + 1;
     private final CompanyPrefix prefix;
     private final ItemReference itemReference;
     private final int checksum;
 
+    public GTIN13(CompanyPrefix prefix, ItemReference itemReference) throws InvalidException {
+        this.prefix = prefix;
+        this.itemReference = itemReference;
+        this.checksum = calculateGtinCheckDigit(String.format("%s%s", this.prefix, this.itemReference));
+        //post condition is that we have created a valid string representation
+        requireValidGlobalTradeIdentifierString(this.toString());
+    }
 
     public static GTIN13 parse(String s) throws InvalidException {
 
@@ -293,54 +298,44 @@ public final class GTIN13 {
         return new GTIN13(prefix, itemReference);
     }
 
-    static String requireValidGlobalTradeIdentifierString(String s) throws InvalidException
-    {
-        if(!isValidLength(s))
-        {
+    public static GTIN13 tryParse(String s) throws InvalidException {
+
+        if (isValid(s)) return parse(s);
+        else return null;
+    }
+
+    static String requireValidGlobalTradeIdentifierString(String s) throws InvalidException {
+        if (!isValidLength(s)) {
             throw new InvalidLengthException(s, LENGTH);
         }
 
-        if(!isValidCharacters(s))
-        {
+        if (!isValidCharacters(s)) {
             throw new InvalidCharacterException(s);
         }
 
-        if(!isValidCheckDigit(s))
-        {
+        if (!isValidCheckDigit(s)) {
             throw new InvalidCheckDigitException(s);
         }
         return s;
     }
-    public static boolean isValid(String s)
-    {
+
+    public static boolean isValid(String s) {
         return isValidLength(s) && isValidCharacters(s) && isValidCheckDigit(s);
     }
 
-    static boolean isValidLength(String s)
-    {
+    static boolean isValidLength(String s) {
         return Objects.nonNull(s) && s.length() == LENGTH;
     }
 
-    static boolean isValidCharacters(String s)
-    {
-        for(int i = 0; i < LENGTH; i++)
-        {
-            if(!Character.isDigit(s.charAt(i))) return false;
+    static boolean isValidCharacters(String s) {
+        for (int i = 0; i < LENGTH; i++) {
+            if (!Character.isDigit(s.charAt(i))) return false;
         }
         return true;
     }
-    static boolean isValidCheckDigit(String s)
-    {
-        return calculateGtinCheckDigit(s.substring(0, LENGTH - 1)) == Character.getNumericValue(s.charAt(LENGTH -1));
-    }
 
-
-    public GTIN13(CompanyPrefix prefix, ItemReference itemReference) throws InvalidException {
-        this.prefix = prefix;
-        this.itemReference = itemReference;
-        this.checksum = calculateGtinCheckDigit(String.format("%s%s", this.prefix, this.itemReference));
-        //post condition is that we have created a valid string representation
-        requireValidGlobalTradeIdentifierString(this.toString());
+    static boolean isValidCheckDigit(String s) {
+        return calculateGtinCheckDigit(s.substring(0, LENGTH - 1)) == Character.getNumericValue(s.charAt(LENGTH - 1));
     }
 
     //Algorithm from  https://www.gs1.org/services/how-calculate-check-digit-manually
@@ -372,12 +367,10 @@ public final class GTIN13 {
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return String.format("%s%s%d", prefix, itemReference, checksum);
     }
 }
-
 ```
 The override of the equals method allows us to test equality (and note how the test is delegated to the component value objects), say from a scanned barcode string.
 
@@ -399,23 +392,31 @@ The Java library provides standard exceptions which could be thrown when pre-con
 The above example uses a set of related custom Exception classes which are part of the representation of a GTIN13 identifier. Providing custom typed exceptions separates out the logic of creating the message, makes exceptions independently testable and provides additional context to anyone catching or reading the exception. 
 
 ``` Java
-public class InvalidException extends Exception {
-    public InvalidException()
-    {
+public abstract class InvalidException extends Exception {
+    public InvalidException() {
     }
-    public InvalidException(String message)
-    {
+
+    public InvalidException(String message) {
         super(message);
+    }
+}
+
+public class InvalidCharacterException extends InvalidException {
+    public final String invalidString;
+
+    public InvalidCharacterException(String s) {
+        super(String.format("Invalid character(s) is %s", s));
+        this.invalidString = s;
     }
 }
 
 public class InvalidNumberRangeException extends InvalidException {
     public final int value;
-    public  final int min;
-    public  final int max;
+    public final int min;
+    public final int max;
 
     public InvalidNumberRangeException(int value, int min, int max) {
-        super(String.format("Expected %d to be between %d and %d",value, min,max));
+        super(String.format("Expected %d to be between %d and %d", value, min, max));
         this.value = value;
         this.min = min;
         this.max = max;
@@ -424,8 +425,9 @@ public class InvalidNumberRangeException extends InvalidException {
 
 public class InvalidCheckDigitException extends InvalidException {
     public final String invalidString;
+
     public InvalidCheckDigitException(String s) {
-        super(String.format("invalid check digit in %s",s));
+        super(String.format("invalid check digit in %s", s));
         invalidString = s;
     }
 }

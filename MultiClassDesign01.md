@@ -707,8 +707,8 @@ We want to use this to get the current Year and Month for our credit card valida
 
 ```Java
 interface YearMonthProvider {
-    getYear();
-    getMonth();
+    int getYear();
+    int getMonth();
 }
 ```
 
@@ -717,20 +717,25 @@ We write an **Adaptor** class that converts from the API of the AtomicTimeSource
 ```Java
 class AtomicTimeSourceAdaptor implements YearMonthProvider {
 
-    private final AtomicTimeSource source = new AtomicTimeSource();
+    private final AtomicTimeSource source;
+
+    public AtomicTimeSourceAdaptor(AtomicTimeSource source) {
+        this.source = source;
+    }
+
 
     @Override
     public int getYear() {
-        long timeInMs = source.getTimeInMs();
-        int year = // logic to convert timeInMs to current year 
-        return year;
+        long  timeInMs  = source.getTimeInMs();
+        //logic to convert to year
+        return 0;
     }
 
     @Override
     public int getMonth() {
         long timeInMs = source.getTimeInMs();
-        int month = // logic to convert timeInMs to current month 
-        return month;
+        //logic to convert to month
+        return 0;
     }
 }
 ```

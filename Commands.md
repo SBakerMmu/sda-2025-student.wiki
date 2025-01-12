@@ -282,7 +282,7 @@ abstract class AbstractMenuItem implements MenuItem {
     }
 }
 
-class LeafMenuItem extends AbstractMenuItem {
+class LeafMenuItem extends AbstractMenuItem implements Command {
     private final Command command;
 
     LeafMenuItem(CompositeMenuItem parent, String name, Command command) {
@@ -293,6 +293,12 @@ class LeafMenuItem extends AbstractMenuItem {
     @Override
     public void display() {
         System.out.printf("%s%s%n", indent(), name);
+    }
+
+
+    @Override
+    public void execute() {
+        command.execute();
     }
 }
 

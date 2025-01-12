@@ -431,24 +431,23 @@ Usually, cache entries have a **time to live** (TTL or expiration time), express
 Another implementation of ExpensiveObjectFactory could implement a TTL
 
 ``` Java
-public class ExpensiveObjectTTLFactory implements ExpensiveObjectAbstractFactory {
+class ExpensiveObjectTTLFactory implements ExpensiveObjectAbstractFactory{
 
     private ExpensiveObject cachedInstance = null;
-    private final int ttl  = 300; //TTL is 300 sections
-    private int createdTime = 0; //Time that the cachedInstance was created
+    private final long ttl  = 1000; //TTL is 1 second
+    private long createdTime = 0; //Time that the cachedInstance was created
 
 
+    //As before there are thread safety issues with this code
     public ExpensiveObject create()
     {
-        int now = //some value that represents current time
-
-        if(cachedInstance == null || (now - createdTime) > ttl)
+        long now = System.currentTimeMillis();
+        if((cachedInstance == null) || ((now - createdTime) > ttl))
         {
-            //set the creatTime
-            createTime = now;
             //look up data from database or file
-            cachedInstance = new ExpensiveObject(....);
-            
+            cachedInstance = new ExpensiveObject();
+            //set the time the instance was created
+            createdTime = now;
         }
         return cachedInstance;
     }
@@ -487,7 +486,7 @@ public class ExpensiveDatabaseObject implements AbstractExpensiveObject
 Next, we change the `ExpensiveObjectSingletonFactory` to be an abstract class with an abstract method that caches and returns the AbstractExpensiveObject type rather than a concrete type.
 
 ``` Java
-public abstract class ExpensiveObjectSingletonFactory implements ExpensiveObjectAbstractFactory {
+public abstract class ExpensiveObjectSingletonFactory {
 
     private AbstractExpensiveObject cachedInstance = null;
 
@@ -722,7 +721,7 @@ classDiagram
 ``` Java
 abstract class AbstractClass
 {
-    public void tempateMethod()
+    public void templateMethod()
     {
         operation1();
         operation2();

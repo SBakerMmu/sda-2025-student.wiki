@@ -449,19 +449,19 @@ A class with a complete implementation is called a **concrete** class. You can o
 
 ``` Java
 
-public abstract class A {
-    public abstract  void methodA();
+abstract class AbstractA {
+    public abstract void methodA();
 }
 
+
 //B is a concrete class because it has a full implementation
-public class B extends A {
+class ConcreteB extends AbstractA {
 
     @Override
     public void methodA() {
-
+        //implementation
     }
 }
-
 ```
 
 ## Interface Implementations
@@ -473,25 +473,19 @@ An `interface` is an abstract type (abstract meaning that it is lacking implemen
 Interfaces are abstract because they do not have instance variables  (only constants allowed) and declare one or more abstract methods (methods without an implementation body - the method defines a method signature only). Note that the `abstract` keyword is unnecessary on the interface declaration because interfaces are *implicitly* abstract. Any methods without an implementation are also implicitly abstract and do not require the `abstract` keyword. These methods are also implicitly public (we will discuss the accessibility of classes, constructors and methods later). 
 
 ``` Java
-public interface MyInterface
-{
-
+interface MyInterface {
     String someMethod(String paramName1, int paramName2);
-
-} 
+}
 ```
 Being abstract, interfaces cannot be instantiated. Instead, the methods of the interface must be **implemented** by either an abstract or concrete class using the `implements` keyword. A class must provide the complete set of methods required by the interface, but each class can have its own implementation. This makes an interface a **specification** to be fulfilled by classes that implement the interface. 
 
 ``` Java
-class MyClass implements MyInterface
-{
-
+class MyClass implements MyInterface {
     @Override
     public String someMethod(String paramName1, int paramName2) {
-        // implementation
+        return "";
     }
-
-} 
+}
 ```
 In UML `implements` is shown as a dotted arrow pointing from the implementation to the interface. This is called a **realization** relationship. In this diagram `MyClass` is implementing (realizing) `MyInterface`.
 
