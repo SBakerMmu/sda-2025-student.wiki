@@ -288,8 +288,8 @@ The type of the fields must be specified (you cannot use the `var` keyword) and 
 Both fields and methods can be declared `static` which means that they belong to the class. 
 
 > ☠ In the case of static fields this means that that field is shared amongst all instances of the class and is a form of **global state**, generally not a good thing unless you know what you are doing. It is hard to track and debug changes to global state, and unless coded correctly, updating global state is not thread-safe.
-> 
-> ⚠ Non-static (instance) fields can be called **member variables**. Static fields can be called **class variables**.
+>
+> ⚠ Non-static fields can be called **instance variables** as memory is allocated for the field for each instance. Static fields can be called **class variables** because memory is allocated once when the class is initialized.
 
 Two or more method declarations can have the same method name, if the list of parameter types is unique. 
 
