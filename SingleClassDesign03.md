@@ -77,7 +77,7 @@ import java.util.Objects;
 
 public final class ValueObject {
 
-    //Create a Constant object that represents a common value such as Zero or One
+    //Create a Constant object that represents a common value such as Zero or One, which can be used for initialization
     public final static ValueObject Zero = new ValueObject(0);
     public final static ValueObject One  = new ValueObject(1);
   
@@ -119,7 +119,7 @@ public final class ValueObject {
 
 Recall that Java has primitive and reference types. 
 
-`==` checks value equality for primitive types, but only checks the reference equality of two objects (i.e. both sides of the operation are the same instance in memory). 
+`==` checks value equality for primitive types, but only checks the *reference* equality of two objects (i.e. both sides of the operation are the same instance in memory). 
 
 The default Object.equals() method also only checks the referential equality of two objects (i.e. equivalent to `==`), so we need to override this default implementation to check the contents of our class to achieve content equality. 
 
@@ -136,13 +136,14 @@ Once we have established that we are dealing with a non-null reference value of 
 
 > ⚠ The `equals` method of the Java String class  is case-sensitive (i.e. the character sequence must be identical),  but you might want to use `equalsIgnoreCase` version to get a case-insensitive test.
 
-> ⚠ Defining what equals() means when there are collections involved depends on if the collections are ordered, in which case ordering matters, or unordered, in which case you are only interested if they have the same contents. Java Sets can help you here. 
+> ⚠ Defining what equals() means when comparing two collections involved depends on if the collections are ordered, in which case ordering matters, or unordered, in which case you are only interested if they have the same contents. Java Sets can help you here. 
+
 
 ### The importance of implementing `hashCode()` as well as `equals()`. 
 
 > ⚠ If you implement `equals()` you must implement `hashCode() and vice-versa`.
 
-Some algorithms and data structures use the hash code value as a representation of a contents of the object - most notably the HashMap. An algorithm might test the hash code values first because this is a highly performant operation, and then only call `equals()` if the hash codes are equal. If two equal objects return different hash code values, then the equals() method may never be called.
+Some algorithms and data structures use the hash code value as a representation of a contents of the object - most notably the HashMap, which uses the hash code to decide which bucket should hold a key-value pair.
 
 As with `equals()`, there are a set of rules for implementing the `hashCode()` method.
  
@@ -180,7 +181,7 @@ We start by making a class representing the 6-digit company prefix
 ``` Java
 import java.util.Objects;
 
-public final class CompanyPrefix {
+final class CompanyPrefix {
     public static final int LENGTH = 6;
     private static final int MIN = 100000; //there is a rule about GS1 Company Prefixes being > 100000
     private static final int MAX = 999999;

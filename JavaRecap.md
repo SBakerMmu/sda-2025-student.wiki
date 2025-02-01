@@ -683,7 +683,7 @@ interface MyInterface {
 }
 
 
-//D is a subtype of MyInterface
+//D implements MyInterface
 public class D implements MyInterface {
     @Override
     public void interfaceMethodA() {
@@ -697,14 +697,18 @@ public class D implements MyInterface {
 
 //E is a subtype of D and MyInterface
 public class E extends D {
-    @Override
-    public void methodA() {
-        System.out.printf("Hello from E.methodA%n");
-    }
+  @Override
+  public void methodA() {
+    System.out.printf("Hello from E.methodA%n");
+  }
 
-    public void methodB() {
-        System.out.printf("Hello from E.methodB%n");
-    }
+  public void methodB() {
+    System.out.printf("Hello from E.methodB%n");
+  }
+
+  public void methodC() {
+    System.out.printf("Hello from E.methodC%n");
+  }
 }
 
 
@@ -740,7 +744,6 @@ Therefore
 - You can create and assign an instance of E to a variable of type D (D has a subset of the operations of E, E is a subtype of D)
 - You can create and assign an instance of E to a variable of type E (E has a subset of the operations of E, E is a subtype of itself)
 - You can't create and assign an instance of D to a variable of type E because E does not have a subset of the operations of D, and D is not a subtype of E.
-- You can't create and assign an instance of MyInterface to a variable of type D because D does not have a subset of the operations of MyInterface, and MyInterface is not a subtype of D.
 
 
 In Java all reference types are subtypes of `Object`. This is why you can assign an instance of any Reference Type to `Object` because Object has a subset of the operations of any reference type.
