@@ -322,9 +322,7 @@ public class Product {
 
 As well as hiding implementation from non-related classes, you also need to prevent unintended access to implementation by subclasses for the same reasons. Again the `private` access modifier keeps things private, but to make internals of the superclass accessible to subclasses the `protected` access modifier is used.
 
-We can summarise the behavior of the various accessibility modifiers. 
-
-
+## Accessibility summary
 | 	                               | public 	 | protected 	 | default (package private) 	 | private |
 |---------------------------------|----------|-------------|-----------------------------|---------|
 | Same class 	                    | Yes 	    | Yes 	       | Yes 	                       | Yes     |
