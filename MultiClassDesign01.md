@@ -43,7 +43,13 @@ We have selected some sub-characteristics from the standard (British Standards I
 These are all desirable characteristics of a program or set of programs. The question is how practically do you go about writing code that has these desirable characteristics?
 
 ## Making things More modular - Coupling and Cohesion
-You can't read much literature on software design without coming across the terms **coupling** and **cohesion**. A small amounts of coupling is good for maintainability, a lot of coupling is bad. High cohesion is good for maintainability, low cohesion is bad.
+You can't read much literature on software design without coming across the terms **coupling** and **cohesion**. 
+
+Coupling means fasten together or connect two things. When two classes are coupled its more likely you have to take into account something about another class in order to safely modify the first class.
+
+Cohesion is a measure of how closely the responsibilities of a class are related together.
+
+A small amounts of coupling is good for maintainability, a lot of coupling is bad. High cohesion is good for maintainability, low cohesion is bad.
 
 Recall we defined a class that calls any **member** (fields or methods) of your class as being a **client** of your class. Conversely, the class being called is a **supplier** to a client.
 
@@ -73,7 +79,7 @@ Our defences against accidental and unnecessary coupling are:
 
 > ⚠ An important point to make is that coupling is only an issue if the supplier class changes. For example, the Java String class must be a dependency of just about every Java program written and in any given Java program most classes will depend on the Java String class. In practice this is not an issue, because the Java String class does not change. It is a **Stable Dependency**. How much coupling is going to affect your maintainability depends on the stability of the dependencies. 
 > 
-> Java primitives stable. Classes in the Java standard library packages are highly stable. Value Objects are typically stable because they represent fundamental values in the program. Widely used industry libraries are stable. The issues of coupling generally apply to code written specifically for your project that is influenced by stakeholders such as the users of the software.   
+> Java primitives are stable. Classes in the Java standard library packages are highly stable. Value Objects are typically stable because they represent fundamental values in the program. Widely used industry libraries are stable. The issues of coupling generally apply to code written specifically for your project that is influenced by stakeholders such as the users of the software.   
 
 ## The Single Responsibility Principle (SRP)
 
