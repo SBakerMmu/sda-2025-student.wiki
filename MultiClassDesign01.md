@@ -79,7 +79,7 @@ Our defences against accidental and unnecessary coupling are:
 
 > ⚠ An important point to make is that coupling is only an issue if the supplier class changes. For example, the Java String class must be a dependency of just about every Java program written and in any given Java program most classes will depend on the Java String class. In practice this is not an issue, because the Java String class does not change. It is a **Stable Dependency**. How much coupling is going to affect your maintainability depends on the stability of the dependencies. 
 > 
-> Java primitives are stable. Classes in the Java standard library packages are highly stable. Value Objects are typically stable because they represent fundamental values in the program. Widely used industry libraries are stable. The issues of coupling generally apply to code written specifically for your project that is influenced by stakeholders such as the users of the software.   
+> Java primitives are are part of the language and therefore stable. Classes in the Java standard library packages are highly stable. Value Objects are typically stable because they represent fundamental values in the program. Widely used industry libraries are stable. The issues of coupling generally apply to code written specifically for your project that is influenced by stakeholders such as the users of the software.   
 
 ## The Single Responsibility Principle (SRP)
 
