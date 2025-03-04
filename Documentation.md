@@ -2,10 +2,9 @@
 
 There is no single document template or structure for documenting a software design. However, we have suggested as a minimum that every project has a README.md document, written in **Markdown** and kept under source code control. The README contains the following sections.
 
-- The purpose of the project.
-- How to compile and run the project (with examples)
 - A description of the key classes and their responsibilities.
-- A description of the flow through a successful program execution.
+- An explanation of the flow through a successful program execution.
+- An explanation of where and why design patterns have been used (naming the design pattern)
 
 > ☑ Write the documentation in Markdown and keep the files with the source code and maintain it so that every time you make a change to the source code, the documentation is updated. Documentation kept somewhere else (such as a Word document) is not going to be under the same control, and you can never be sure which version of the documentation file goes with which version of the software.
 
