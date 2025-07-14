@@ -16,5 +16,5 @@
 - [Designing with multiple classes (2): Patterns](MultiClassDesign02)
 - [Managing states](States)
 - [Documenting software design](Documentation)
-- [Design thinking and problem-Solving with OODA loops](OODALoops)
+- [Design thinking and problem-solving with OODA loops](OODALoops)
 
