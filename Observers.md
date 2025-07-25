@@ -332,6 +332,7 @@ observable.attach(observer);
 observable.update();
 ```
 
+
 ```mermaid
 classDiagram
     
